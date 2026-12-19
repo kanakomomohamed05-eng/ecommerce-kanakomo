@@ -37,7 +37,7 @@ export function CartDrawer() {
       />
 
       {/* Drawer Panel */}
-      <aside className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-white/10 bg-zinc-950 shadow-2xl">
+      <aside className="relative z-10 flex h-dvh w-full max-w-md flex-col border-l border-white/10 bg-zinc-950 shadow-2xl">
         <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
           <div className="flex items-center gap-2.5">
             <ShoppingBag className="h-5 w-5 text-orange-500" />
@@ -180,7 +180,7 @@ export function CartDrawer() {
 
         {/* Footer Summary */}
         {items.length > 0 && (
-          <div className="border-t border-white/10 bg-zinc-900/70 px-6 py-5 space-y-4">
+          <div className="border-t border-white/10 bg-zinc-900/70 px-6 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-4">
             <div className="space-y-1.5 text-sm">
               <div className="flex justify-between text-zinc-400">
                 <span>Sous-total</span>

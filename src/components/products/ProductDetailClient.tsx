@@ -217,8 +217,8 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         </p>
 
         {/* Quantity + CTA */}
-        <div className="mt-8 flex flex-wrap items-center gap-4">
-          <div className="inline-flex items-center rounded-xl border border-white/10 bg-zinc-900">
+        <div className="mt-8 flex flex-wrap items-center gap-3 sm:gap-4">
+          <div className="inline-flex h-12 items-center rounded-xl border border-white/10 bg-zinc-900">
             <button
               type="button"
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
@@ -245,7 +245,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             type="button"
             disabled={outOfStock}
             onClick={handleAdd}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-orange-500 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-400 disabled:opacity-50 cursor-pointer"
+            className="flex h-12 min-w-[180px] flex-1 items-center justify-center gap-2 rounded-xl bg-orange-500 px-6 text-sm font-semibold text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-400 disabled:opacity-50 cursor-pointer"
           >
             {added ? (
               <>

@@ -536,7 +536,7 @@ export function AdminDashboardClient({
       </div>
 
       {/* Tabs */}
-      <div className="mt-8 flex gap-2 border-b border-white/10 pb-3">
+      <div className="mt-8 flex gap-2 overflow-x-auto border-b border-white/10 pb-3">
         {[
           { id: "products" as Tab, label: `Produits (${products.length})`, icon: Package },
           { id: "orders" as Tab, label: `Commandes (${orders.length})`, icon: ShoppingCart },
@@ -548,7 +548,7 @@ export function AdminDashboardClient({
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition cursor-pointer ${
+              className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition cursor-pointer ${
                 tab === t.id
                   ? "bg-orange-500 text-white"
                   : "text-zinc-400 hover:bg-white/5 hover:text-white"
@@ -564,7 +564,7 @@ export function AdminDashboardClient({
       {/* Products Tab */}
       {tab === "products" && (
         <div className="mt-6 overflow-x-auto rounded-2xl border border-white/10 bg-zinc-900/50">
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[680px] text-left text-sm">
             <thead className="border-b border-white/10 bg-zinc-900/80 text-xs uppercase text-zinc-400">
               <tr>
                 <th className="px-5 py-3.5">Produit</th>
@@ -660,7 +660,7 @@ export function AdminDashboardClient({
               Aucune commande enregistrée pour le moment.
             </div>
           ) : (
-            <table className="w-full text-left text-sm">
+            <table className="w-full min-w-[760px] text-left text-sm">
               <thead className="border-b border-white/10 bg-zinc-900/80 text-xs uppercase text-zinc-400">
                 <tr>
                   <th className="px-5 py-3.5">N° Commande</th>
@@ -972,8 +972,8 @@ export function AdminDashboardClient({
 
       {/* Create / Edit Product Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/10 bg-zinc-950 p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 sm:p-4 backdrop-blur-sm">
+          <div className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/10 bg-zinc-950 p-5 sm:p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <h2 className="text-lg font-bold text-white">
                 {form.id ? "Modifier le produit" : "Nouveau produit"}

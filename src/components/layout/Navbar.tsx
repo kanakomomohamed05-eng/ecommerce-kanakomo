@@ -47,8 +47,8 @@ export function Navbar({ userEmail, isAdmin }: NavbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-zinc-950/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-zinc-950/90 pt-[env(safe-area-inset-top,0px)] backdrop-blur-xl">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:px-8">
         {/* Brand */}
         <Link href="/" className="flex items-center gap-2.5 group">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 text-white shadow-lg shadow-orange-500/25 transition group-hover:scale-105">
@@ -80,11 +80,11 @@ export function Navbar({ userEmail, isAdmin }: NavbarProps) {
         </nav>
 
         {/* Actions */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           <button
             onClick={() => setSearchOpen((v) => !v)}
             aria-label="Rechercher"
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-zinc-900 text-zinc-300 transition hover:border-white/20 hover:text-white cursor-pointer"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-zinc-900 text-zinc-300 transition hover:border-white/20 hover:text-white cursor-pointer"
           >
             <Search className="h-4 w-4" />
           </button>
@@ -92,7 +92,7 @@ export function Navbar({ userEmail, isAdmin }: NavbarProps) {
           <Link
             href="/wishlist"
             aria-label="Mes favoris"
-            className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-zinc-900 text-zinc-300 transition hover:border-white/20 hover:text-rose-400"
+            className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-zinc-900 text-zinc-300 transition hover:border-white/20 hover:text-rose-400"
           >
             <Heart className="h-4 w-4" />
             {wishlistCount > 0 && (
@@ -105,7 +105,7 @@ export function Navbar({ userEmail, isAdmin }: NavbarProps) {
           {isAdmin && (
             <Link
               href="/admin"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-orange-500/30 bg-orange-500/10 px-3 py-2 text-xs font-semibold text-orange-300 transition hover:bg-orange-500/20"
+              className="hidden sm:inline-flex h-10 items-center gap-1.5 rounded-xl border border-orange-500/30 bg-orange-500/10 px-3 text-xs font-semibold text-orange-300 transition hover:bg-orange-500/20"
             >
               <ShieldCheck className="h-4 w-4" />
               Admin
@@ -114,7 +114,8 @@ export function Navbar({ userEmail, isAdmin }: NavbarProps) {
 
           <Link
             href={userEmail ? "/account" : "/login"}
-            className="inline-flex h-9 items-center gap-2 rounded-xl border border-white/10 bg-zinc-900 px-3 text-sm font-medium text-zinc-200 transition hover:border-white/20 hover:text-white"
+            aria-label={userEmail ? "Mon compte" : "Connexion"}
+            className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-zinc-900 px-2.5 sm:px-3 text-sm font-medium text-zinc-200 transition hover:border-white/20 hover:text-white"
           >
             <User className="h-4 w-4 text-zinc-400" />
             <span className="hidden sm:inline">
@@ -125,7 +126,7 @@ export function Navbar({ userEmail, isAdmin }: NavbarProps) {
           <button
             onClick={openCart}
             aria-label="Ouvrir le panier"
-            className="relative inline-flex h-9 items-center gap-2 rounded-xl bg-orange-500 px-3.5 text-sm font-semibold text-white transition hover:bg-orange-400 cursor-pointer"
+            className="relative inline-flex h-10 items-center gap-1.5 sm:gap-2 rounded-xl bg-orange-500 px-3 sm:px-3.5 text-sm font-semibold text-white transition hover:bg-orange-400 cursor-pointer"
           >
             <ShoppingBag className="h-4 w-4" />
             <span className="hidden sm:inline">Panier</span>
@@ -139,7 +140,7 @@ export function Navbar({ userEmail, isAdmin }: NavbarProps) {
           <button
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Menu"
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-zinc-900 text-zinc-300 md:hidden cursor-pointer"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-zinc-900 text-zinc-300 md:hidden cursor-pointer"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -188,11 +189,26 @@ export function Navbar({ userEmail, isAdmin }: NavbarProps) {
                 {link.label}
               </Link>
             ))}
+            <div className="my-2 border-t border-white/10" />
+            <Link
+              href="/wishlist"
+              onClick={() => setMobileOpen(false)}
+              className="rounded-xl px-3 py-3 text-sm font-medium text-zinc-300 hover:bg-white/5 hover:text-white"
+            >
+              Mes favoris ({wishlistCount})
+            </Link>
+            <Link
+              href={userEmail ? "/account" : "/login"}
+              onClick={() => setMobileOpen(false)}
+              className="rounded-xl px-3 py-3 text-sm font-medium text-zinc-300 hover:bg-white/5 hover:text-white"
+            >
+              {userEmail ? "Mon compte & commandes" : "Connexion / Inscription"}
+            </Link>
             {isAdmin && (
               <Link
                 href="/admin"
                 onClick={() => setMobileOpen(false)}
-                className="rounded-xl px-3 py-2.5 text-sm font-semibold text-orange-400 hover:bg-orange-500/10"
+                className="rounded-xl px-3 py-3 text-sm font-semibold text-orange-400 hover:bg-orange-500/10"
               >
                 Espace Admin
               </Link>

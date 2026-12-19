@@ -29,13 +29,13 @@ export default async function HomePage() {
       {/* Hero Section */}
       <section className="relative overflow-hidden border-b border-white/10">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(249,115,22,0.22),_transparent_55%)]" />
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:py-24 lg:px-8">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:gap-12 lg:py-24 lg:px-8">
           <div className="lg:col-span-7">
             <span className="inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/10 px-3.5 py-1 text-xs font-semibold text-orange-400">
               <Sparkles className="h-3.5 w-3.5" />
               Nouvelle Collection 5G & Wi-Fi 7
             </span>
-            <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
+            <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
               Le meilleur du{" "}
               <span className="bg-gradient-to-r from-orange-400 to-amber-500 bg-clip-text text-transparent">
                 High-Tech & Télécom
@@ -64,17 +64,17 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            <div className="mt-10 grid grid-cols-3 gap-6 border-t border-white/10 pt-8 max-w-lg">
+            <div className="mt-10 grid grid-cols-3 gap-3 sm:gap-6 border-t border-white/10 pt-8 max-w-lg">
               <div>
-                <p className="text-2xl font-bold text-white">24h</p>
+                <p className="text-xl sm:text-2xl font-bold text-white">24h</p>
                 <p className="text-xs text-zinc-400">Expédition express</p>
               </div>
               <div>
-                <p className="text-2xl font-bold text-white">2 ans</p>
+                <p className="text-xl sm:text-2xl font-bold text-white">2 ans</p>
                 <p className="text-xs text-zinc-400">Garantie constructeur</p>
               </div>
               <div>
-                <p className="text-2xl font-bold text-white">4.9/5</p>
+                <p className="text-xl sm:text-2xl font-bold text-white">4.9/5</p>
                 <p className="text-xs text-zinc-400">Satisfaction clients</p>
               </div>
             </div>

@@ -52,7 +52,7 @@ export default async function OrderInvoicePage({
       </div>
 
       {/* Printable Invoice Sheet */}
-      <div className="rounded-2xl border border-white/10 bg-white p-8 text-zinc-900 shadow-2xl sm:p-12 print:border-0 print:shadow-none">
+      <div className="rounded-2xl border border-white/10 bg-white p-5 text-zinc-900 shadow-2xl sm:p-12 print:border-0 print:shadow-none">
         <div className="flex flex-wrap items-start justify-between gap-6 border-b border-zinc-200 pb-8">
           <div>
             <div className="flex items-center gap-2">
@@ -72,7 +72,7 @@ export default async function OrderInvoicePage({
             </p>
           </div>
 
-          <div className="text-right">
+          <div className="text-left sm:text-right">
             <h1 className="text-2xl font-bold uppercase tracking-wider text-zinc-900">
               Facture
             </h1>

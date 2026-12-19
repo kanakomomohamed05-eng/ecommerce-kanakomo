@@ -95,8 +95,8 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
         </div>
 
         {/* Search & Sort */}
-        <div className="flex flex-wrap items-center gap-3">
-          <form action="/products" method="get" className="relative">
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
+          <form action="/products" method="get" className="relative w-full sm:w-56">
             {activeCategorySlug && (
               <input type="hidden" name="category" value={activeCategorySlug} />
             )}
@@ -109,12 +109,12 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
               name="q"
               defaultValue={query}
               placeholder="Rechercher..."
-              className="w-56 rounded-xl border border-white/10 bg-zinc-900 py-2 pl-9 pr-3 text-sm text-white placeholder:text-zinc-500 focus:border-orange-500 focus:outline-none"
+              className="w-full rounded-xl border border-white/10 bg-zinc-900 py-2.5 pl-9 pr-3 text-sm text-white placeholder:text-zinc-500 focus:border-orange-500 focus:outline-none"
             />
           </form>
 
-          <div className="inline-flex items-center gap-1 rounded-xl border border-white/10 bg-zinc-900 p-1 text-xs">
-            <SlidersHorizontal className="ml-2 mr-1 h-3.5 w-3.5 text-zinc-500" />
+          <div className="flex w-full items-center gap-1 overflow-x-auto rounded-xl border border-white/10 bg-zinc-900 p-1 text-xs sm:w-auto">
+            <SlidersHorizontal className="ml-2 mr-1 h-3.5 w-3.5 shrink-0 text-zinc-500" />
             {[
               { id: "featured", label: "Populaires" },
               { id: "price_asc", label: "Prix ↑" },
@@ -126,7 +126,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                 href={buildUrl({
                   sort: opt.id === "featured" ? undefined : opt.id,
                 })}
-                className={`rounded-lg px-2.5 py-1.5 font-medium transition ${
+                className={`shrink-0 rounded-lg px-2.5 py-2 font-medium transition ${
                   sort === opt.id
                     ? "bg-orange-500 text-white"
                     : "text-zinc-400 hover:text-white"
