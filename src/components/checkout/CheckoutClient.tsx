@@ -1,0 +1,470 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import {
+  CreditCard,
+  Loader2,
+  Lock,
+  AlertTriangle,
+  ShoppingBag,
+  ArrowLeft,
+  Tag,
+  X,
+} from "lucide-react";
+import { useCart } from "@/context/CartContext";
+import { formatPrice } from "@/lib/format";
+
+interface CheckoutClientProps {
+  stripeConfigured: boolean;
+  user: {
+    id: string;
+    email: string;
+    name: string;
+  } | null;
+}
+
+export function CheckoutClient({ stripeConfigured, user }: CheckoutClientProps) {
+  const { items, subtotalCents, shippingCents, totalCents } = useCart();
+
+  const [customerName, setCustomerName] = useState(user?.name || "");
+  const [customerEmail, setCustomerEmail] = useState(user?.email || "");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [line1, setLine1] = useState("");
+  const [line2, setLine2] = useState("");
+  const [city, setCity] = useState("");
+  const [postalCode, setPostalCode] = useState("");
+  const [country, setCountry] = useState("France");
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Promo code state
+  const [couponInput, setCouponInput] = useState("");
+  const [couponLoading, setCouponLoading] = useState(false);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    code: string;
+    discountCents: number;
+    label: string;
+  } | null>(null);
+
+  const discountCents = appliedCoupon?.discountCents ?? 0;
+  const finalTotalCents = Math.max(0, totalCents - discountCents);
+
+  const handleApplyCoupon = async () => {
+    const code = couponInput.trim().toUpperCase();
+    if (!code) return;
+    setCouponLoading(true);
+    setCouponError(null);
+
+    try {
+      const res = await fetch("/api/coupons/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, subtotalCents }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.valid) {
+        setCouponError(data.error || "Code promo invalide.");
+        setAppliedCoupon(null);
+      } else {
+        setAppliedCoupon({
+          code: data.code,
+          discountCents: data.discountCents,
+          label: data.label,
+        });
+        setCouponInput("");
+      }
+    } catch {
+      setCouponError("Erreur lors de la vérification du code.");
+    } finally {
+      setCouponLoading(false);
+    }
+  };
+
+  if (items.length === 0) {
+    return (
+      <div className="mx-auto max-w-xl py-20 text-center">
+        <ShoppingBag className="mx-auto h-12 w-12 text-zinc-600" />
+        <h1 className="mt-4 text-2xl font-bold text-white">
+          Votre panier est vide
+        </h1>
+        <p className="mt-2 text-sm text-zinc-400">
+          Ajoutez au moins un article avant de passer commande.
+        </p>
+        <Link
+          href="/products"
+          className="mt-6 inline-flex rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-400"
+        >
+          Retour au catalogue
+        </Link>
+      </div>
+    );
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customerName,
+          customerEmail,
+          customerPhone,
+          shippingAddress: {
+            line1,
+            line2,
+            city,
+            postal_code: postalCode,
+            country,
+          },
+          couponCode: appliedCoupon?.code ?? null,
+          items: items.map((i) => ({
+            productId: i.productId,
+            variantId: i.variantId ?? null,
+            quantity: i.quantity,
+          })),
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.error || "Une erreur est survenue lors du paiement.");
+        setLoading(false);
+        return;
+      }
+
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        setError("URL de redirection Stripe manquante.");
+        setLoading(false);
+      }
+    } catch {
+      setError("Erreur réseau. Veuillez réessayer.");
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+      <Link
+        href="/cart"
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 hover:text-white"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        Retour au panier
+      </Link>
+
+      <h1 className="mt-4 text-3xl font-bold text-white">
+        Finaliser la commande
+      </h1>
+
+      {!stripeConfigured && (
+        <div className="mt-6 flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5 text-sm text-amber-200">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
+          <div>
+            <p className="font-semibold text-amber-300">
+              Clés API Stripe non configurées
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-amber-200/90">
+              Pour activer le paiement Stripe réel, renseignez{" "}
+              <code className="rounded bg-black/40 px-1.5 py-0.5">
+                STRIPE_SECRET_KEY
+              </code>
+              ,{" "}
+              <code className="rounded bg-black/40 px-1.5 py-0.5">
+                NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+              </code>{" "}
+              et{" "}
+              <code className="rounded bg-black/40 px-1.5 py-0.5">
+                STRIPE_WEBHOOK_SECRET
+              </code>{" "}
+              dans votre fichier{" "}
+              <code className="rounded bg-black/40 px-1.5 py-0.5">
+                .env.local
+              </code>
+              , puis redémarrez le serveur Next.js.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {!user && (
+        <div className="mt-4 rounded-2xl border border-white/10 bg-zinc-900/60 px-5 py-4 text-sm text-zinc-300 flex flex-wrap items-center justify-between gap-3">
+          <span>
+            Connectez-vous pour retrouver automatiquement cette commande dans
+            votre espace client.
+          </span>
+          <Link
+            href="/login?next=/checkout"
+            className="rounded-xl border border-orange-500/40 bg-orange-500/10 px-4 py-1.5 text-xs font-semibold text-orange-300 hover:bg-orange-500/20"
+          >
+            Se connecter
+          </Link>
+        </div>
+      )}
+
+      <div className="mt-8 grid gap-10 lg:grid-cols-12">
+        <form onSubmit={handleSubmit} className="lg:col-span-7 space-y-6">
+          {error && (
+            <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+              {error}
+            </div>
+          )}
+
+          <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-6 space-y-4">
+            <h2 className="text-base font-semibold text-white">
+              Coordonnées de contact
+            </h2>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-zinc-400">
+                  Nom complet *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  placeholder="Camille Laurent"
+                  className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-zinc-400">
+                  Email *
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={customerEmail}
+                  onChange={(e) => setCustomerEmail(e.target.value)}
+                  placeholder="camille@exemple.fr"
+                  className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-zinc-400">
+                Téléphone (pour le livreur)
+              </label>
+              <input
+                type="tel"
+                value={customerPhone}
+                onChange={(e) => setCustomerPhone(e.target.value)}
+                placeholder="+33 6 12 34 56 78"
+                className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-6 space-y-4">
+            <h2 className="text-base font-semibold text-white">
+              Adresse de livraison
+            </h2>
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-zinc-400">
+                Adresse *
+              </label>
+              <input
+                type="text"
+                required
+                value={line1}
+                onChange={(e) => setLine1(e.target.value)}
+                placeholder="12 rue de la République"
+                className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-zinc-400">
+                Complément d&apos;adresse (bâtiment, étage...)
+              </label>
+              <input
+                type="text"
+                value={line2}
+                onChange={(e) => setLine2(e.target.value)}
+                placeholder="Appartement 4B"
+                className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none"
+              />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-zinc-400">
+                  Code postal *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={postalCode}
+                  onChange={(e) => setPostalCode(e.target.value)}
+                  placeholder="75001"
+                  className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-zinc-400">
+                  Ville *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  placeholder="Paris"
+                  className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-zinc-400">
+                  Pays *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={country}
+                  onChange={(e) => setCountry(e.target.value)}
+                  className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading || !stripeConfigured}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-6 py-4 text-sm font-semibold text-white shadow-lg shadow-orange-500/25 transition hover:bg-orange-400 disabled:opacity-50 cursor-pointer"
+          >
+            {loading ? (
+              <Loader2 className="h-5 w-5 animate-spin" />
+            ) : (
+              <>
+                <CreditCard className="h-5 w-5" />
+                Payer {formatPrice(finalTotalCents)} avec Stripe
+              </>
+            )}
+          </button>
+
+          <p className="flex items-center justify-center gap-1.5 text-xs text-zinc-500">
+            <Lock className="h-3.5 w-3.5" />
+            Redirection sécurisée vers Stripe Checkout (CB, Apple Pay, Google Pay)
+          </p>
+        </form>
+
+        {/* Order Summary */}
+        <aside className="lg:col-span-5">
+          <div className="sticky top-24 rounded-2xl border border-white/10 bg-zinc-900/70 p-6">
+            <h2 className="text-base font-semibold text-white">
+              Votre commande ({items.length})
+            </h2>
+
+            <ul className="mt-4 divide-y divide-white/10">
+              {items.map((item) => (
+                <li
+                  key={item.cartKey}
+                  className="flex items-center justify-between gap-3 py-3 text-sm"
+                >
+                  <div className="flex items-center gap-3">
+                    <img
+                      src={item.imageUrl}
+                      alt={item.name}
+                      className="h-12 w-12 rounded-lg object-cover border border-white/10"
+                    />
+                    <div>
+                      <p className="font-medium text-white line-clamp-1">
+                        {item.name}
+                      </p>
+                      {item.variantLabel && (
+                        <p className="text-xs text-orange-400">
+                          {item.variantLabel}
+                        </p>
+                      )}
+                      <p className="text-xs text-zinc-400">
+                        Qté : {item.quantity}
+                      </p>
+                    </div>
+                  </div>
+                  <p className="font-medium text-zinc-200">
+                    {formatPrice(item.priceCents * item.quantity)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+
+            {/* Promo Code Box */}
+            <div className="mt-4 border-t border-white/10 pt-4">
+              <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-zinc-400">
+                <Tag className="h-3.5 w-3.5 text-orange-400" />
+                Code promo (ex. BIENVENUE10)
+              </label>
+              {appliedCoupon ? (
+                <div className="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs text-emerald-300">
+                  <span>
+                    Code <strong>{appliedCoupon.code}</strong> ({appliedCoupon.label}) appliqué
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setAppliedCoupon(null)}
+                    className="text-emerald-300 hover:text-white cursor-pointer"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={couponInput}
+                    onChange={(e) => setCouponInput(e.target.value)}
+                    placeholder="BIENVENUE10"
+                    className="flex-1 rounded-xl border border-white/10 bg-zinc-950 px-3 py-2 text-xs uppercase text-white placeholder:text-zinc-600 focus:border-orange-500 focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    disabled={couponLoading || !couponInput.trim()}
+                    onClick={handleApplyCoupon}
+                    className="rounded-xl border border-white/15 bg-zinc-800 px-3.5 py-2 text-xs font-semibold text-white hover:bg-zinc-700 disabled:opacity-50 cursor-pointer"
+                  >
+                    {couponLoading ? "..." : "Appliquer"}
+                  </button>
+                </div>
+              )}
+              {couponError && (
+                <p className="mt-1.5 text-xs text-rose-400">{couponError}</p>
+              )}
+            </div>
+
+            <div className="mt-4 space-y-2 border-t border-white/10 pt-4 text-sm">
+              <div className="flex justify-between text-zinc-400">
+                <span>Sous-total</span>
+                <span className="text-white">{formatPrice(subtotalCents)}</span>
+              </div>
+              {discountCents > 0 && (
+                <div className="flex justify-between text-emerald-400">
+                  <span>Remise ({appliedCoupon?.code})</span>
+                  <span>-{formatPrice(discountCents)}</span>
+                </div>
+              )}
+              <div className="flex justify-between text-zinc-400">
+                <span>Livraison express</span>
+                <span className="text-white">
+                  {shippingCents === 0 ? "Offerte" : formatPrice(shippingCents)}
+                </span>
+              </div>
+              <div className="flex justify-between border-t border-white/10 pt-3 text-base font-bold text-white">
+                <span>Total TTC</span>
+                <span>{formatPrice(finalTotalCents)}</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}
