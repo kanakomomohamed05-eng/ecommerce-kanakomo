@@ -1,5 +1,5 @@
 export const metadata = {
-  title: "Politique de Confidentialité — VoltTech",
+  title: "Politique de Confidentialité — Kanakomo Beauté",
 };
 
 export default function ConfidentialitePage() {
@@ -41,7 +41,7 @@ export default function ConfidentialitePage() {
           <p className="mt-2">
             Conformément au RGPD, vous disposez d&apos;un droit d&apos;accès, de
             rectification et de suppression de vos données personnelles en nous
-            écrivant à support@volttech.fr.
+            écrivant à kanakomomohamed05@gmail.com.
           </p>
         </section>
       </div>

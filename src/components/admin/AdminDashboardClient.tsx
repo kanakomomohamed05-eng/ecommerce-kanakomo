@@ -16,7 +16,10 @@ import {
   Check,
   Tag,
   Truck,
+  Users,
+  ShieldCheck,
 } from "lucide-react";
+import type { AdminUserSummary } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/client";
 import {
   formatDate,
@@ -39,21 +42,23 @@ interface AdminDashboardClientProps {
   initialOrders: ShopOrder[];
   initialCategories: ShopCategory[];
   initialCoupons: ShopCoupon[];
+  initialUsers: AdminUserSummary[];
+  isSuperAdmin: boolean;
 }
 
-type Tab = "products" | "orders" | "categories" | "coupons";
+type Tab = "products" | "orders" | "coupons" | "categories" | "users";
 
 const EMPTY_FORM = {
   id: "",
   name: "",
-  brand: "",
+  brand: "Kanakomo Naturel",
   category_id: "",
   sku: "",
   price_eur: "",
   compare_at_eur: "",
-  stock: "10",
+  stock: "20",
   image_url:
-    "https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?auto=format&fit=crop&w=1000&q=80",
+    "https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?auto=format&fit=crop&w=1000&q=80",
   short_description: "",
   description: "",
   featured: false,
@@ -65,6 +70,8 @@ export function AdminDashboardClient({
   initialOrders,
   initialCategories,
   initialCoupons,
+  initialUsers,
+  isSuperAdmin,
 }: AdminDashboardClientProps) {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("products");
@@ -73,6 +80,16 @@ export function AdminDashboardClient({
   const [categories, setCategories] =
     useState<ShopCategory[]>(initialCategories);
   const [coupons, setCoupons] = useState<ShopCoupon[]>(initialCoupons);
+  const [users, setUsers] = useState<AdminUserSummary[]>(initialUsers);
+
+  // User/Admin creation form
+  const [newUserName, setNewUserName] = useState("");
+  const [newUserEmail, setNewUserEmail] = useState("");
+  const [newUserPassword, setNewUserPassword] = useState("");
+  const [newUserRole, setNewUserRole] = useState<"client" | "admin">("client");
+  const [userSaving, setUserSaving] = useState(false);
+  const [userMsg, setUserMsg] = useState<string | null>(null);
+  const [userErr, setUserErr] = useState<string | null>(null);
 
   // Coupon form state
   const [couponCode, setCouponCode] = useState("");
@@ -450,6 +467,62 @@ export function AdminDashboardClient({
     }
   };
 
+  const handleCreateUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setUserSaving(true);
+    setUserErr(null);
+    setUserMsg(null);
+
+    try {
+      const res = await fetch("/api/admin/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: newUserName,
+          email: newUserEmail,
+          password: newUserPassword,
+          role: isSuperAdmin ? newUserRole : "client",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setUserErr(data.error || "Impossible de créer l'utilisateur.");
+      } else if (data.user) {
+        setUsers((prev) => [data.user as AdminUserSummary, ...prev]);
+        setNewUserName("");
+        setNewUserEmail("");
+        setNewUserPassword("");
+        setNewUserRole("client");
+        setUserMsg(
+          `Compte ${data.user.isAdmin ? "Administrateur" : "Client"} créé pour ${data.user.email}.`
+        );
+      }
+    } catch {
+      setUserErr("Erreur réseau.");
+    } finally {
+      setUserSaving(false);
+    }
+  };
+
+  const handleToggleUserAdmin = async (target: AdminUserSummary) => {
+    if (target.isSuperAdmin || !isSuperAdmin) return;
+    const res = await fetch("/api/admin/users", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        userId: target.id,
+        makeAdmin: !target.isAdmin,
+      }),
+    });
+    if (res.ok) {
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.id === target.id ? { ...u, isAdmin: !u.isAdmin } : u
+        )
+      );
+    }
+  };
+
   const handleCreateCategory = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!catName.trim()) return;
@@ -480,8 +553,8 @@ export function AdminDashboardClient({
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-orange-400">
-            Administration VoltTech
+          <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">
+            Administration Kanakomo Beauté
           </p>
           <h1 className="mt-1 text-3xl font-bold text-white">
             Tableau de bord
@@ -541,7 +614,8 @@ export function AdminDashboardClient({
           { id: "products" as Tab, label: `Produits (${products.length})`, icon: Package },
           { id: "orders" as Tab, label: `Commandes (${orders.length})`, icon: ShoppingCart },
           { id: "coupons" as Tab, label: `Codes promo (${coupons.length})`, icon: Tag },
-          { id: "categories" as Tab, label: `Catégories (${categories.length})`, icon: Layers },
+          { id: "categories" as Tab, label: `Rayons (${categories.length})`, icon: Layers },
+          { id: "users" as Tab, label: `Utilisateurs & Admins (${users.length})`, icon: Users },
         ].map((t) => {
           const Icon = t.icon;
           return (
@@ -966,6 +1040,161 @@ export function AdminDashboardClient({
                 </span>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* Users & Admins Tab */}
+      {tab === "users" && (
+        <div className="mt-6 grid gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <form
+              onSubmit={handleCreateUser}
+              className="rounded-2xl border border-white/10 bg-zinc-900/60 p-6 space-y-4"
+            >
+              <div>
+                <h2 className="text-base font-semibold text-white">
+                  Inscrire un utilisateur ou administrateur
+                </h2>
+                <p className="mt-1 text-xs text-zinc-400">
+                  Vous êtes l&apos;administrateur principal. Les inscriptions publiques sur{" "}
+                  <code className="text-amber-300">/register</code> créent uniquement des comptes clients.
+                </p>
+              </div>
+
+              {userErr && (
+                <p className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+                  {userErr}
+                </p>
+              )}
+              {userMsg && (
+                <p className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300">
+                  {userMsg}
+                </p>
+              )}
+
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">
+                  Nom complet *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={newUserName}
+                  onChange={(e) => setNewUserName(e.target.value)}
+                  placeholder="Ex. Aminata Diallo"
+                  className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">
+                  Email *
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={newUserEmail}
+                  onChange={(e) => setNewUserEmail(e.target.value)}
+                  placeholder="client@exemple.com"
+                  className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">
+                  Mot de passe *
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={newUserPassword}
+                  onChange={(e) => setNewUserPassword(e.target.value)}
+                  placeholder="Minimum 6 caractères"
+                  className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">
+                  Rôle du compte
+                </label>
+                <select
+                  value={newUserRole}
+                  onChange={(e) =>
+                    setNewUserRole(e.target.value as "client" | "admin")
+                  }
+                  disabled={!isSuperAdmin}
+                  className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none"
+                >
+                  <option value="client">Client (acheteur uniquement)</option>
+                  {isSuperAdmin && (
+                    <option value="admin">Administrateur boutique</option>
+                  )}
+                </select>
+              </div>
+
+              <button
+                type="submit"
+                disabled={userSaving}
+                className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-orange-400 disabled:opacity-50 cursor-pointer"
+              >
+                {userSaving ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Plus className="h-4 w-4" />
+                )}
+                Créer le compte
+              </button>
+            </form>
+          </div>
+
+          <div className="lg:col-span-7 space-y-3">
+            {users.length === 0 ? (
+              <div className="rounded-2xl border border-white/10 bg-zinc-900/50 p-8 text-center text-sm text-zinc-400">
+                Ajoutez <code>SUPABASE_SERVICE_ROLE_KEY</code> pour lister et
+                gérer les comptes utilisateurs ici.
+              </div>
+            ) : (
+              users.map((u) => (
+                <div
+                  key={u.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-zinc-900/50 p-4"
+                >
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <p className="font-semibold text-white">{u.fullName}</p>
+                      {u.isSuperAdmin ? (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">
+                          <ShieldCheck className="h-3 w-3" />
+                          Admin Principal
+                        </span>
+                      ) : u.isAdmin ? (
+                        <span className="rounded-full border border-orange-500/30 bg-orange-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-orange-300">
+                          Admin
+                        </span>
+                      ) : (
+                        <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] text-zinc-400">
+                          Client
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-0.5 text-xs text-zinc-400">{u.email}</p>
+                  </div>
+
+                  {isSuperAdmin && !u.isSuperAdmin && (
+                    <button
+                      type="button"
+                      onClick={() => handleToggleUserAdmin(u)}
+                      className="rounded-xl border border-white/10 bg-zinc-950 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-orange-500/40 hover:text-white cursor-pointer"
+                    >
+                      {u.isAdmin ? "Retirer Admin" : "Promouvoir Admin"}
+                    </button>
+                  )}
+                </div>
+              ))
+            )}
           </div>
         </div>
       )}

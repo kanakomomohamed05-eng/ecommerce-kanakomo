@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ArrowRight, Sparkles, Wifi, ShieldCheck, Zap } from "lucide-react";
+import { ArrowRight, Sparkles, Leaf, ShieldCheck, Heart } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { ProductCard } from "@/components/products/ProductCard";
+import { formatPrice } from "@/lib/format";
 import type { ShopCategory, ShopProduct } from "@/types/shop";
 
 export default async function HomePage() {
@@ -23,59 +24,63 @@ export default async function HomePage() {
 
   const categories = (categoriesData ?? []) as ShopCategory[];
   const featuredProducts = (featuredData ?? []) as ShopProduct[];
+  const heroProduct =
+    featuredProducts.find((p) => p.slug === "pommade-royale-karite-pur") ??
+    featuredProducts[0];
 
   return (
     <div>
       {/* Hero Section */}
       <section className="relative overflow-hidden border-b border-white/10">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(249,115,22,0.22),_transparent_55%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(245,158,11,0.22),_rgba(244,63,94,0.08)_40%,_transparent_65%)]" />
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:gap-12 lg:py-24 lg:px-8">
           <div className="lg:col-span-7">
-            <span className="inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/10 px-3.5 py-1 text-xs font-semibold text-orange-400">
+            <span className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-300">
               <Sparkles className="h-3.5 w-3.5" />
-              Nouvelle Collection 5G & Wi-Fi 7
+              Cosmétiques Naturels, Pommades & Produits Divers
             </span>
             <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
-              Le meilleur du{" "}
-              <span className="bg-gradient-to-r from-orange-400 to-amber-500 bg-clip-text text-transparent">
-                High-Tech & Télécom
-              </span>{" "}
-              livré chez vous en 24h.
+              Révélez votre éclat avec nos{" "}
+              <span className="bg-gradient-to-r from-amber-300 via-orange-400 to-rose-400 bg-clip-text text-transparent">
+                Pommades & Soins Beauté
+              </span>
+              .
             </h1>
-            <p className="mt-6 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg">
-              Smartphones dernière génération, casques à réduction de bruit,
-              montres connectées et équipements fibre. Tous nos produits sont
-              garantis 2 ans avec paiement sécurisé Stripe.
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg">
+              Beurre de karité pur, baumes réparateurs, sérums éclat, huiles
+              capillaires, parfums orientaux et produits divers sélectionnés
+              avec exigence. Livraison rapide et paiement sécurisé par carte
+              bancaire ou prépayée.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-4">
+            <div className="mt-8 flex flex-wrap items-center gap-3 sm:gap-4">
               <Link
                 href="/products"
-                className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-orange-500/25 transition hover:bg-orange-400"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-orange-500/25 transition hover:brightness-110"
               >
-                Explorer le catalogue
+                Découvrir la boutique
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                href="/products?category=smartphones"
+                href="/products?category=pommades-baumes"
                 className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-zinc-900/80 px-6 py-3.5 text-sm font-semibold text-white transition hover:border-white/30 hover:bg-zinc-900"
               >
-                Voir les Smartphones 5G
+                Voir les Pommades & Baumes
               </Link>
             </div>
 
             <div className="mt-10 grid grid-cols-3 gap-3 sm:gap-6 border-t border-white/10 pt-8 max-w-lg">
               <div>
-                <p className="text-xl sm:text-2xl font-bold text-white">24h</p>
-                <p className="text-xs text-zinc-400">Expédition express</p>
+                <p className="text-xl sm:text-2xl font-bold text-white">100%</p>
+                <p className="text-xs text-zinc-400">Soins authentiques</p>
               </div>
               <div>
-                <p className="text-xl sm:text-2xl font-bold text-white">2 ans</p>
-                <p className="text-xs text-zinc-400">Garantie constructeur</p>
+                <p className="text-xl sm:text-2xl font-bold text-white">50 €</p>
+                <p className="text-xs text-zinc-400">Livraison offerte dès</p>
               </div>
               <div>
                 <p className="text-xl sm:text-2xl font-bold text-white">4.9/5</p>
-                <p className="text-xs text-zinc-400">Satisfaction clients</p>
+                <p className="text-xs text-zinc-400">Clients satisfaits</p>
               </div>
             </div>
           </div>
@@ -84,28 +89,28 @@ export default async function HomePage() {
             <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-zinc-900/80 p-3 shadow-2xl">
               <img
                 src={
-                  featuredProducts.find(
-                    (p) => p.slug === "iphone-16-pro-titane-256"
-                  )?.image_url ||
-                  "https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?auto=format&fit=crop&w=1000&q=80"
+                  heroProduct?.image_url ||
+                  "https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?auto=format&fit=crop&w=1000&q=80"
                 }
-                alt="iPhone 16 Pro Titane"
+                alt={heroProduct?.name || "Pommade Royale au Beurre de Karité"}
                 className="aspect-[4/3] w-full rounded-2xl object-cover"
               />
-              <div className="mt-4 flex items-center justify-between px-2 pb-2">
+              <div className="mt-4 flex items-center justify-between gap-3 px-2 pb-2">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-orange-400">
-                    Produit Star
+                  <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">
+                    Coup de Cœur
                   </p>
-                  <p className="text-base font-bold text-white">
-                    iPhone 16 Pro Titane 256 Go
+                  <p className="text-sm sm:text-base font-bold text-white line-clamp-1">
+                    {heroProduct?.name || "Pommade Royale au Beurre de Karité Pur"}
                   </p>
                 </div>
                 <Link
-                  href="/products/iphone-16-pro-titane-256"
-                  className="rounded-xl bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-orange-500 transition"
+                  href={`/products/${heroProduct?.slug || "pommade-royale-karite-pur"}`}
+                  className="shrink-0 rounded-xl bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-orange-500 transition"
                 >
-                  1 229 € →
+                  {heroProduct
+                    ? `${formatPrice(heroProduct.price_cents, heroProduct.currency)} →`
+                    : "Voir →"}
                 </Link>
               </div>
             </div>
@@ -117,16 +122,16 @@ export default async function HomePage() {
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-orange-400">
-              Univers
+            <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">
+              Nos Univers
             </p>
             <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              Parcourir par catégorie
+              Parcourir par rayon
             </h2>
           </div>
           <Link
             href="/products"
-            className="text-sm font-medium text-orange-400 hover:text-orange-300"
+            className="text-sm font-medium text-amber-400 hover:text-amber-300"
           >
             Tout voir →
           </Link>
@@ -137,18 +142,18 @@ export default async function HomePage() {
             <Link
               key={cat.id}
               href={`/products?category=${cat.slug}`}
-              className="group relative overflow-hidden rounded-2xl border border-white/10 bg-zinc-900 aspect-[4/3] flex flex-col justify-end p-5 transition hover:border-orange-500/50"
+              className="group relative overflow-hidden rounded-2xl border border-white/10 bg-zinc-900 aspect-[4/3] flex flex-col justify-end p-5 transition hover:border-amber-500/50"
             >
               {cat.image_url && (
                 <img
                   src={cat.image_url}
                   alt={cat.name}
-                  className="absolute inset-0 h-full w-full object-cover opacity-55 transition duration-500 group-hover:scale-105 group-hover:opacity-70"
+                  className="absolute inset-0 h-full w-full object-cover opacity-60 transition duration-500 group-hover:scale-105 group-hover:opacity-75"
                 />
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/50 to-transparent" />
               <div className="relative z-10">
-                <h3 className="text-base font-bold text-white group-hover:text-orange-400 transition">
+                <h3 className="text-base font-bold text-white group-hover:text-amber-300 transition">
                   {cat.name}
                 </h3>
                 <p className="mt-1 text-xs text-zinc-300 line-clamp-2">
@@ -164,18 +169,18 @@ export default async function HomePage() {
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-orange-400">
-              Sélection VoltTech
+            <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">
+              Sélection Kanakomo Beauté
             </p>
             <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              Nos meilleures ventes
+              Nos incontournables
             </h2>
           </div>
           <Link
             href="/products"
-            className="text-sm font-medium text-orange-400 hover:text-orange-300"
+            className="text-sm font-medium text-amber-400 hover:text-amber-300"
           >
-            Voir tous les produits →
+            Voir toute la boutique →
           </Link>
         </div>
 
@@ -188,35 +193,37 @@ export default async function HomePage() {
 
       {/* Value Banner */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-3xl border border-orange-500/25 bg-gradient-to-br from-zinc-900 via-zinc-900 to-orange-950/40 p-8 sm:p-12">
+        <div className="relative overflow-hidden rounded-3xl border border-amber-500/25 bg-gradient-to-br from-zinc-900 via-zinc-900 to-amber-950/35 p-8 sm:p-12">
           <div className="grid items-center gap-8 lg:grid-cols-3">
             <div className="lg:col-span-2">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-orange-400">
-                <Wifi className="h-4 w-4" />
-                Connectivité Nouvelle Génération
+              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-400">
+                <Leaf className="h-4 w-4" />
+                Offre de Bienvenue • Code BIENVENUE10 (-10%)
               </div>
               <h2 className="mt-3 text-2xl font-bold text-white sm:text-3xl">
-                Passez à la vitesse supérieure avec nos packs 5G & Wi-Fi 7
+                Des rituels de beauté naturels pour toute la famille
               </h2>
               <p className="mt-3 text-sm text-zinc-300 max-w-xl">
-                Livraison express offerte dès 150 € d&apos;achat, retour gratuit
-                sous 30 jours et paiement crypté via Stripe Checkout.
+                Profitez de -10% immédiat avec le code{" "}
+                <strong className="text-amber-300">BIENVENUE10</strong> ou -15%
+                dès 60 € avec <strong className="text-amber-300">KANA15</strong>.
+                Paiement sécurisé par carte bancaire ou carte prépayée.
               </p>
             </div>
             <div className="flex flex-wrap gap-3 lg:justify-end">
               <Link
-                href="/products?category=accessoires"
-                className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-orange-400"
+                href="/products?category=divers-bien-etre"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-5 py-3 text-sm font-semibold text-white transition hover:brightness-110"
               >
-                <Zap className="h-4 w-4" />
-                Accessoires & Fibre
+                <Heart className="h-4 w-4" />
+                Coffrets & Divers
               </Link>
               <Link
-                href="/account"
+                href="/register"
                 className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-zinc-950/60 px-5 py-3 text-sm font-semibold text-white transition hover:bg-zinc-900"
               >
-                <ShieldCheck className="h-4 w-4 text-orange-400" />
-                Mon Espace Client
+                <ShieldCheck className="h-4 w-4 text-amber-400" />
+                Créer mon compte
               </Link>
             </div>
           </div>

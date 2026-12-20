@@ -77,16 +77,16 @@ export function AuthForm({ mode }: AuthFormProps) {
   return (
     <div className="w-full max-w-md mx-auto rounded-2xl border border-white/10 bg-zinc-900/80 p-8 shadow-2xl backdrop-blur">
       <div className="mb-8 text-center">
-        <span className="inline-flex items-center rounded-full border border-orange-500/30 bg-orange-500/10 px-3 py-1 text-xs font-medium text-orange-400">
-          VoltTech Compte Client
+        <span className="inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-300">
+          Kanakomo Beauté • Compte Client
         </span>
         <h1 className="mt-4 text-2xl font-bold tracking-tight text-white">
-          {mode === "login" ? "Bon retour parmi nous" : "Créer un compte"}
+          {mode === "login" ? "Bon retour parmi nous" : "Créer un compte client"}
         </h1>
         <p className="mt-2 text-sm text-zinc-400">
           {mode === "login"
-            ? "Connectez-vous pour suivre vos commandes et accéder à vos avantages."
-            : "Rejoignez VoltTech pour commander plus vite et suivre vos livraisons."}
+            ? "Connectez-vous pour suivre vos commandes, favoris et factures."
+            : "Inscrivez-vous en 30 secondes pour commander vos soins, pommades et divers."}
         </p>
       </div>
 

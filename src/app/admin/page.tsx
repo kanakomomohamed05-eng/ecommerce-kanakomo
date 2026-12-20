@@ -1,8 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ShieldAlert, ArrowLeft } from "lucide-react";
-import { createClient, getAuthContext } from "@/lib/supabase/server";
+import {
+  createClient,
+  createServiceRoleClient,
+  getAuthContext,
+} from "@/lib/supabase/server";
 import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
+import { SUPER_ADMIN_EMAIL, type AdminUserSummary } from "@/lib/admin";
 import type {
   ShopCategory,
   ShopCoupon,
@@ -11,7 +16,7 @@ import type {
 } from "@/types/shop";
 
 export const metadata = {
-  title: "Administration — VoltTech",
+  title: "Administration — Kanakomo Beauté",
 };
 
 export default async function AdminPage() {
@@ -23,32 +28,22 @@ export default async function AdminPage() {
 
   if (!isAdmin) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-20 text-center">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 text-amber-400">
+      <div className="mx-auto max-w-xl px-4 py-20 text-center">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-rose-500/30 bg-rose-500/10 text-rose-400">
           <ShieldAlert className="h-8 w-8" />
         </div>
         <h1 className="mt-6 text-2xl font-bold text-white">
-          Accès Administrateur requis
+          Accès réservé à l&apos;administrateur
         </h1>
         <p className="mt-2 text-sm text-zinc-400">
-          Votre compte (<strong className="text-zinc-200">{user.email}</strong>)
-          n&apos;a pas encore les droits administrateur sur la boutique.
+          Le compte <strong className="text-zinc-200">{user.email}</strong> est
+          un compte client. Seul l&apos;administrateur de la boutique peut
+          accéder à cet espace.
         </p>
-
-        <div className="mt-6 rounded-2xl border border-white/10 bg-zinc-900/70 p-5 text-left">
-          <p className="text-xs font-semibold uppercase tracking-wider text-orange-400">
-            Activer votre compte en tant qu&apos;Admin (Supabase SQL Editor)
-          </p>
-          <pre className="mt-3 overflow-x-auto rounded-xl bg-zinc-950 p-4 text-xs text-emerald-300">
-{`INSERT INTO public.shop_admins (user_id)
-VALUES ('${user.id}')
-ON CONFLICT DO NOTHING;`}
-          </pre>
-        </div>
 
         <Link
           href="/"
-          className="mt-8 inline-flex items-center gap-2 rounded-xl border border-white/10 bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-zinc-800"
+          className="mt-8 inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-400"
         >
           <ArrowLeft className="h-4 w-4" />
           Retour à la boutique
@@ -58,6 +53,7 @@ ON CONFLICT DO NOTHING;`}
   }
 
   const supabase = await createClient();
+  const serviceClient = createServiceRoleClient();
 
   const [
     { data: productsData },
@@ -83,12 +79,39 @@ ON CONFLICT DO NOTHING;`}
       .order("created_at", { ascending: false }),
   ]);
 
+  let usersSummary: AdminUserSummary[] = [];
+  if (serviceClient) {
+    const [{ data: authUsersData }, { data: adminRows }] = await Promise.all([
+      serviceClient.auth.admin.listUsers({ perPage: 100 }),
+      serviceClient.from("shop_admins").select("user_id"),
+    ]);
+
+    const adminIds = new Set((adminRows ?? []).map((r) => r.user_id));
+    usersSummary = (authUsersData?.users ?? []).map((u) => {
+      const email = u.email || "";
+      const isSuperAdmin = email.toLowerCase() === SUPER_ADMIN_EMAIL;
+      return {
+        id: u.id,
+        email,
+        fullName:
+          (u.user_metadata?.full_name as string | undefined) ||
+          email.split("@")[0] ||
+          "Client",
+        createdAt: u.created_at,
+        isAdmin: adminIds.has(u.id),
+        isSuperAdmin,
+      };
+    });
+  }
+
   return (
     <AdminDashboardClient
       initialProducts={(productsData ?? []) as ShopProduct[]}
       initialOrders={(ordersData ?? []) as ShopOrder[]}
       initialCategories={(categoriesData ?? []) as ShopCategory[]}
       initialCoupons={(couponsData ?? []) as ShopCoupon[]}
+      initialUsers={usersSummary}
+      isSuperAdmin={user.email?.toLowerCase() === SUPER_ADMIN_EMAIL}
     />
   );
 }

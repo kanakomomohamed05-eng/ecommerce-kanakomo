@@ -5,7 +5,7 @@ import { ProductCard } from "@/components/products/ProductCard";
 import type { ShopCategory, ShopProduct } from "@/types/shop";
 
 export const metadata = {
-  title: "Catalogue High-Tech — VoltTech",
+  title: "Boutique Cosmétiques, Pommades & Divers — Kanakomo Beauté",
 };
 
 interface ProductsPageProps {
@@ -81,11 +81,11 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       {/* Header */}
       <div className="flex flex-col gap-4 border-b border-white/10 pb-8 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-orange-400">
-            Catalogue VoltTech
+          <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">
+            Boutique Kanakomo Beauté
           </p>
           <h1 className="mt-1 text-3xl font-bold tracking-tight text-white">
-            {activeCategory ? activeCategory.name : "Tous nos produits High-Tech"}
+            {activeCategory ? activeCategory.name : "Tous nos soins, pommades & divers"}
           </h1>
           <p className="mt-2 text-sm text-zinc-400">
             {products.length} produit{products.length > 1 ? "s" : ""} disponible

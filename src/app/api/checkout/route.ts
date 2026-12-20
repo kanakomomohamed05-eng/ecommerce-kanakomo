@@ -205,7 +205,7 @@ export async function POST(request: Request) {
         : STANDARD_SHIPPING_CENTS;
     const totalCents = Math.max(0, subtotalCents - discountCents + shippingCents);
 
-    const orderNumber = `VT-${new Date().getFullYear()}-${Math.floor(
+    const orderNumber = `KN-${new Date().getFullYear()}-${Math.floor(
       100000 + Math.random() * 900000
     )}`;
 
@@ -297,6 +297,12 @@ export async function POST(request: Request) {
 
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
+      payment_method_options: {
+        card: {
+          request_three_d_secure: "automatic",
+        },
+      },
+      billing_address_collection: "auto",
       customer_email: customerEmail,
       line_items: lineItems,
       discounts: stripeDiscounts,

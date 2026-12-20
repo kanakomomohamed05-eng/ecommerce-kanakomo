@@ -91,7 +91,7 @@ export function CartDrawer() {
                 Votre panier est vide
               </p>
               <p className="mt-1 text-sm text-zinc-400">
-                Ajoutez des produits High-Tech pour commencer votre commande.
+                Ajoutez des pommades, soins cosmétiques ou articles divers pour commencer.
               </p>
               <Link
                 href="/products"

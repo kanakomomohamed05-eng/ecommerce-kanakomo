@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Zap, ShieldCheck, Truck, Headphones } from "lucide-react";
+import { Sparkles, ShieldCheck, Truck, Headphones } from "lucide-react";
 
 export function Footer() {
   return (
@@ -7,41 +7,41 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-8 border-b border-white/10 pb-10 sm:grid-cols-3">
           <div className="flex items-start gap-3">
-            <div className="rounded-xl bg-orange-500/10 p-2.5 text-orange-400">
+            <div className="rounded-xl bg-amber-500/10 p-2.5 text-amber-400">
               <Truck className="h-5 w-5" />
             </div>
             <div>
               <p className="text-sm font-semibold text-white">
-                Livraison Express 24/48h
+                Livraison Rapide 24/48h
               </p>
               <p className="mt-0.5 text-xs text-zinc-400">
-                Offerte dès 150 € d&apos;achat partout en France métropolitaine.
+                Offerte dès 50 € d&apos;achat avec suivi de colis en temps réel.
               </p>
             </div>
           </div>
           <div className="flex items-start gap-3">
-            <div className="rounded-xl bg-orange-500/10 p-2.5 text-orange-400">
+            <div className="rounded-xl bg-amber-500/10 p-2.5 text-amber-400">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
               <p className="text-sm font-semibold text-white">
-                Paiement 100% Sécurisé Stripe
+                Cartes Bancaires & Prépayées
               </p>
               <p className="mt-0.5 text-xs text-zinc-400">
-                CB, Apple Pay, Google Pay et protection 3D Secure.
+                Visa, Mastercard, CB, cartes prépayées et Apple Pay sécurisés par Stripe.
               </p>
             </div>
           </div>
           <div className="flex items-start gap-3">
-            <div className="rounded-xl bg-orange-500/10 p-2.5 text-orange-400">
+            <div className="rounded-xl bg-amber-500/10 p-2.5 text-amber-400">
               <Headphones className="h-5 w-5" />
             </div>
             <div>
               <p className="text-sm font-semibold text-white">
-                Garantie 2 ans & Support 7j/7
+                Produits Authentiques & Support 7j/7
               </p>
               <p className="mt-0.5 text-xs text-zinc-400">
-                Experts High-Tech & Télécom disponibles pour vous accompagner.
+                Cosmétiques, pommades naturelles et articles divers sélectionnés avec soin.
               </p>
             </div>
           </div>
@@ -50,43 +50,48 @@ export function Footer() {
         <div className="grid gap-8 py-10 md:grid-cols-4">
           <div className="md:col-span-2">
             <Link href="/" className="inline-flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 text-white">
-                <Zap className="h-4 w-4 fill-current" />
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 via-orange-500 to-rose-500 text-white">
+                <Sparkles className="h-4 w-4" />
               </span>
               <span className="text-base font-bold text-white">
-                Volt<span className="text-orange-500">Tech</span>
+                Kanakomo<span className="text-amber-400">Beauté</span>
               </span>
             </Link>
             <p className="mt-3 max-w-md text-sm text-zinc-400">
-              Votre boutique spécialisée High-Tech & Télécom : smartphones 5G,
-              audio haute fidélité, montres connectées, tablettes et équipements
-              fibre Wi-Fi 7.
+              Votre boutique moderne dédiée aux pommades naturelles, soins
+              cosmétiques visage & cheveux, parfums raffinés et articles divers
+              de bien-être au quotidien.
             </p>
           </div>
 
           <div>
             <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
-              Boutique
+              Rayons
             </h3>
             <ul className="mt-3 space-y-2 text-sm text-zinc-400">
               <li>
-                <Link href="/products?category=smartphones" className="hover:text-white">
-                  Smartphones 5G
+                <Link href="/products?category=pommades-baumes" className="hover:text-white">
+                  Pommades & Baumes
                 </Link>
               </li>
               <li>
-                <Link href="/products?category=audio" className="hover:text-white">
-                  Audio & Casques
+                <Link href="/products?category=soins-visage" className="hover:text-white">
+                  Soins Visage & Sérums
                 </Link>
               </li>
               <li>
-                <Link href="/products?category=montres-connectees" className="hover:text-white">
-                  Montres Connectées
+                <Link href="/products?category=cheveux-huiles" className="hover:text-white">
+                  Cheveux & Huiles
                 </Link>
               </li>
               <li>
-                <Link href="/products?category=tablettes-pc" className="hover:text-white">
-                  Tablettes & PC
+                <Link href="/products?category=parfums-brumes" className="hover:text-white">
+                  Parfums & Brumes
+                </Link>
+              </li>
+              <li>
+                <Link href="/products?category=divers-bien-etre" className="hover:text-white">
+                  Divers & Bien-être
                 </Link>
               </li>
             </ul>
@@ -113,8 +118,8 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/admin" className="hover:text-white">
-                  Administration
+                <Link href="/register" className="hover:text-white">
+                  Créer un compte
                 </Link>
               </li>
             </ul>
@@ -122,7 +127,7 @@ export function Footer() {
         </div>
 
         <div className="flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-zinc-500 sm:flex-row">
-          <p>© {new Date().getFullYear()} VoltTech Store. Tous droits réservés.</p>
+          <p>© {new Date().getFullYear()} Kanakomo Beauté & Divers. Tous droits réservés.</p>
           <div className="flex flex-wrap items-center gap-4">
             <Link href="/legal/cgv" className="hover:text-zinc-300">
               CGV

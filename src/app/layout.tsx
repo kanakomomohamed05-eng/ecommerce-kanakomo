@@ -15,13 +15,16 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "VoltTech — Boutique High-Tech & Télécom",
+  title: "Kanakomo Beauté — Cosmétiques, Pommades & Produits Divers",
   description:
-    "Smartphones 5G, audio haute fidélité, montres connectées, tablettes et accessoires fibre Wi-Fi 7. Livraison express et paiement sécurisé Stripe.",
+    "Pommades au beurre de karité pur, soins visage & cheveux, parfums orientaux, savons noirs et produits divers. Paiement sécurisé par carte bancaire et carte prépayée.",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "VoltTech",
+    title: "Kanakomo Beauté",
+  },
+  formatDetection: {
+    telephone: false,
   },
 };
 

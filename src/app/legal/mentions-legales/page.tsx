@@ -1,5 +1,5 @@
 export const metadata = {
-  title: "Mentions Légales — VoltTech",
+  title: "Mentions Légales — Kanakomo Beauté",
 };
 
 export default function MentionsLegalesPage() {
@@ -14,13 +14,11 @@ export default function MentionsLegalesPage() {
         <section>
           <h2 className="text-base font-semibold text-white">Éditeur du site</h2>
           <p className="mt-2">
-            VoltTech High-Tech & Télécom SAS
+            Kanakomo Beauté & Divers
             <br />
-            10 Avenue des Innovations, 75008 Paris, France
+            Boutique en ligne de cosmétiques, pommades naturelles et produits divers
             <br />
-            SIRET : 912 345 678 00019 — RCS Paris
-            <br />
-            Email : support@volttech.fr
+            Email : kanakomomohamed05@gmail.com
           </p>
         </section>
 

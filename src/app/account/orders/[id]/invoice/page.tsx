@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft, Zap } from "lucide-react";
+import { ArrowLeft, Sparkles } from "lucide-react";
 import { createClient, getAuthContext } from "@/lib/supabase/server";
 import { formatDate, formatPrice, ORDER_STATUS_META } from "@/lib/format";
 import { PrintInvoiceButton } from "@/components/account/PrintInvoiceButton";
 import type { ShopOrder } from "@/types/shop";
 
 export const metadata = {
-  title: "Facture — VoltTech",
+  title: "Facture — Kanakomo Beauté",
 };
 
 export default async function OrderInvoicePage({
@@ -56,19 +56,19 @@ export default async function OrderInvoicePage({
         <div className="flex flex-wrap items-start justify-between gap-6 border-b border-zinc-200 pb-8">
           <div>
             <div className="flex items-center gap-2">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500 text-white">
-                <Zap className="h-5 w-5 fill-current" />
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500 text-white">
+                <Sparkles className="h-5 w-5" />
               </span>
               <span className="text-2xl font-extrabold tracking-tight text-zinc-900">
-                Volt<span className="text-orange-500">Tech</span>
+                Kanakomo<span className="text-amber-600">Beauté</span>
               </span>
             </div>
             <p className="mt-3 text-xs text-zinc-500">
-              VoltTech High-Tech & Télécom SAS
+              Kanakomo Beauté & Divers
               <br />
-              10 Avenue des Innovations, 75008 Paris, France
+              Cosmétiques, Pommades Naturelles & Produits Divers
               <br />
-              SIRET : 912 345 678 00019 — TVA : FR42912345678
+              Contact : kanakomomohamed05@gmail.com
             </p>
           </div>
 

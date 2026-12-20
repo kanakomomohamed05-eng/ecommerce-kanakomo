@@ -1,5 +1,5 @@
 export const metadata = {
-  title: "Conditions Générales de Vente (CGV) — VoltTech",
+  title: "Conditions Générales de Vente (CGV) — Kanakomo Beauté",
 };
 
 export default function CGVPage() {
@@ -17,9 +17,8 @@ export default function CGVPage() {
           <h2 className="text-base font-semibold text-white">1. Objet</h2>
           <p className="mt-2">
             Les présentes Conditions Générales de Vente régissent l&apos;ensemble
-            des commandes passées sur la boutique en ligne VoltTech pour
-            l&apos;achat de produits High-Tech, smartphones, accessoires et
-            équipements télécom.
+            des commandes passées sur la boutique en ligne Kanakomo Beauté pour
+            l&apos;achat de cosmétiques, pommades naturelles, parfums et produits divers.
           </p>
         </section>
 
@@ -39,8 +38,7 @@ export default function CGVPage() {
           <h2 className="text-base font-semibold text-white">3. Livraison</h2>
           <p className="mt-2">
             Les commandes sont expédiées sous 24 à 48 heures ouvrées. La
-            livraison express est offerte dès 150 € d&apos;achat en France
-            métropolitaine (9,90 € en dessous). Un numéro de suivi est mis à
+            livraison est offerte dès 50 € d&apos;achat (4,90 € en dessous). Un numéro de suivi est mis à
             disposition dans votre espace client.
           </p>
         </section>

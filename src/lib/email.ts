@@ -8,7 +8,7 @@ interface EmailPayload {
 
 async function sendResendEmail(payload: EmailPayload): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
-  const from = process.env.EMAIL_FROM?.trim() || "VoltTech <onboarding@resend.dev>";
+  const from = process.env.EMAIL_FROM?.trim() || "Kanakomo Beauté <onboarding@resend.dev>";
 
   if (!apiKey) {
     console.info(`[Email skipped - RESEND_API_KEY not set] To: ${payload.to} | ${payload.subject}`);
@@ -51,10 +51,10 @@ export async function sendOrderConfirmationEmail(params: {
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
   return sendResendEmail({
     to: params.to,
-    subject: `Confirmation de votre commande ${params.orderNumber} — VoltTech`,
+    subject: `Confirmation de votre commande ${params.orderNumber} — Kanakomo Beauté`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #18181b;">
-        <h1 style="color: #f97316;">VoltTech</h1>
+        <h1 style="color: #d97706;">Kanakomo Beauté</h1>
         <h2>Merci pour votre commande, ${params.customerName} !</h2>
         <p>Votre paiement a bien été validé. Nous préparons actuellement votre colis.</p>
         <div style="background: #f4f4f5; padding: 16px; border-radius: 12px; margin: 20px 0;">
@@ -77,10 +77,10 @@ export async function sendShippingNotificationEmail(params: {
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
   return sendResendEmail({
     to: params.to,
-    subject: `Votre commande ${params.orderNumber} est expédiée — VoltTech`,
+    subject: `Votre commande ${params.orderNumber} est expédiée — Kanakomo Beauté`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #18181b;">
-        <h1 style="color: #f97316;">VoltTech</h1>
+        <h1 style="color: #d97706;">Kanakomo Beauté</h1>
         <h2>Bonne nouvelle ${params.customerName}, votre colis est en route !</h2>
         <div style="background: #f4f4f5; padding: 16px; border-radius: 12px; margin: 20px 0;">
           <p style="margin: 0;"><strong>Commande :</strong> ${params.orderNumber}</p>

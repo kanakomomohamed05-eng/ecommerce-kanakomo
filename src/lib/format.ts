@@ -63,5 +63,5 @@ export const ORDER_STATUS_META: Record<
   },
 };
 
-export const FREE_SHIPPING_THRESHOLD_CENTS = 15000; // 150 EUR
-export const STANDARD_SHIPPING_CENTS = 990; // 9,90 EUR
+export const FREE_SHIPPING_THRESHOLD_CENTS = 5000; // 50 EUR
+export const STANDARD_SHIPPING_CENTS = 490; // 4,90 EUR

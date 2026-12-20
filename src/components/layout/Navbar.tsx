@@ -10,7 +10,7 @@ import {
   Search,
   Menu,
   X,
-  Zap,
+  Sparkles,
   Heart,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
@@ -22,11 +22,12 @@ interface NavbarProps {
 }
 
 const NAV_LINKS = [
-  { href: "/products", label: "Catalogue" },
-  { href: "/products?category=smartphones", label: "Smartphones" },
-  { href: "/products?category=audio", label: "Audio" },
-  { href: "/products?category=montres-connectees", label: "Connecté" },
-  { href: "/products?category=accessoires", label: "Accessoires" },
+  { href: "/products", label: "Boutique" },
+  { href: "/products?category=pommades-baumes", label: "Pommades" },
+  { href: "/products?category=soins-visage", label: "Visage" },
+  { href: "/products?category=cheveux-huiles", label: "Cheveux" },
+  { href: "/products?category=parfums-brumes", label: "Parfums" },
+  { href: "/products?category=divers-bien-etre", label: "Divers" },
 ];
 
 export function Navbar({ userEmail, isAdmin }: NavbarProps) {
@@ -50,12 +51,12 @@ export function Navbar({ userEmail, isAdmin }: NavbarProps) {
     <header className="sticky top-0 z-40 border-b border-white/10 bg-zinc-950/90 pt-[env(safe-area-inset-top,0px)] backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:px-8">
         {/* Brand */}
-        <Link href="/" className="flex items-center gap-2.5 group">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 text-white shadow-lg shadow-orange-500/25 transition group-hover:scale-105">
-            <Zap className="h-5 w-5 fill-current" />
+        <Link href="/" className="flex items-center gap-2.5 group shrink-0">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 via-orange-500 to-rose-500 text-white shadow-lg shadow-orange-500/25 transition group-hover:scale-105">
+            <Sparkles className="h-5 w-5" />
           </span>
-          <span className="text-lg font-bold tracking-tight text-white">
-            Volt<span className="text-orange-500">Tech</span>
+          <span className="text-base sm:text-lg font-bold tracking-tight text-white">
+            Kanakomo<span className="text-amber-400">Beauté</span>
           </span>
         </Link>
 
@@ -161,7 +162,7 @@ export function Navbar({ userEmail, isAdmin }: NavbarProps) {
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Rechercher un iPhone, Galaxy, Sony XM5, Wi-Fi 7..."
+                placeholder="Rechercher une pommade karité, sérum, parfum, savon noir..."
                 className="w-full rounded-xl border border-white/10 bg-zinc-900 py-2.5 pl-10 pr-4 text-sm text-white placeholder:text-zinc-500 focus:border-orange-500 focus:outline-none"
               />
             </div>

@@ -351,9 +351,9 @@ export function CheckoutClient({ stripeConfigured, user }: CheckoutClientProps) 
             )}
           </button>
 
-          <p className="flex items-center justify-center gap-1.5 text-xs text-zinc-500">
-            <Lock className="h-3.5 w-3.5" />
-            Redirection sécurisée vers Stripe Checkout (CB, Apple Pay, Google Pay)
+          <p className="flex items-center justify-center gap-1.5 text-xs text-zinc-500 text-center">
+            <Lock className="h-3.5 w-3.5 shrink-0" />
+            Cartes bancaires (Visa, Mastercard, CB), cartes prépayées & Apple Pay via Stripe
           </p>
         </form>
 

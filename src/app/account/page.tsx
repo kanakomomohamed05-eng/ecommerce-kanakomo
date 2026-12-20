@@ -14,7 +14,7 @@ import { SignOutButton } from "@/components/auth/SignOutButton";
 import type { ShopOrder } from "@/types/shop";
 
 export const metadata = {
-  title: "Mon Compte — VoltTech",
+  title: "Mon Compte — Kanakomo Beauté",
 };
 
 export default async function AccountPage() {
@@ -90,7 +90,7 @@ export default async function AccountPage() {
               Aucune commande pour le moment
             </h3>
             <p className="mt-1 text-sm text-zinc-400">
-              Découvrez notre catalogue High-Tech & Télécom et passez votre première commande.
+              Découvrez nos pommades naturelles, soins cosmétiques et produits divers pour passer votre première commande.
             </p>
             <Link
               href="/products"

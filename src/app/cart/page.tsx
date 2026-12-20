@@ -26,7 +26,7 @@ export default function CartPage() {
           Votre panier est vide
         </h1>
         <p className="mt-2 text-sm text-zinc-400">
-          Explorez nos smartphones 5G, casques audio et accessoires High-Tech.
+          Explorez nos pommades naturelles, soins visage & cheveux, parfums et produits divers.
         </p>
         <Link
           href="/products"
@@ -167,7 +167,7 @@ export default function CartPage() {
 
             <div className="flex items-center justify-center gap-2 text-xs text-zinc-400">
               <ShieldCheck className="h-4 w-4 text-emerald-400" />
-              Paiement chiffré SSL & Stripe Checkout
+              Cartes bancaires & prépayées sécurisées (Stripe)
             </div>
           </div>
         </aside>
