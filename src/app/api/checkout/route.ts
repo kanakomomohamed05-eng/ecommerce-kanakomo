@@ -3,16 +3,23 @@ import { z } from "zod";
 import { createClient, createServiceRoleClient } from "@/lib/supabase/server";
 import { getStripe } from "@/lib/stripe";
 import {
+  convertEurCentsToUnitAmount,
   FREE_SHIPPING_THRESHOLD_CENTS,
   STANDARD_SHIPPING_CENTS,
 } from "@/lib/format";
-import type { ShopCoupon, ShopProduct, ShopProductVariant } from "@/types/shop";
+import type {
+  ShopCoupon,
+  ShopProduct,
+  ShopProductVariant,
+  SupportedCurrency,
+} from "@/types/shop";
 import { evaluateCoupon } from "@/lib/coupons";
 
 const checkoutSchema = z.object({
   customerName: z.string().min(2),
   customerEmail: z.string().email(),
   customerPhone: z.string().optional(),
+  currency: z.enum(["XOF", "EUR", "USD"]).default("XOF"),
   couponCode: z.string().max(40).nullable().optional(),
   shippingAddress: z.object({
     line1: z.string().min(3),
@@ -58,10 +65,13 @@ export async function POST(request: Request) {
       customerName,
       customerEmail,
       customerPhone,
+      currency,
       couponCode,
       shippingAddress,
       items,
     } = parsed.data;
+    const targetCurrency: SupportedCurrency = currency;
+    const stripeCurrency = targetCurrency.toLowerCase();
 
     const supabase = await createClient();
     const {
@@ -199,11 +209,35 @@ export async function POST(request: Request) {
       discountCents = evalResult.discountCents;
     }
 
-    const shippingCents =
+    const shippingEurCents =
       subtotalCents >= FREE_SHIPPING_THRESHOLD_CENTS
         ? 0
         : STANDARD_SHIPPING_CENTS;
-    const totalCents = Math.max(0, subtotalCents - discountCents + shippingCents);
+
+    // Convert all amounts to target currency smallest unit (whole Francs for XOF, cents for EUR/USD)
+    const convertedItems = orderItemsPayload.map((item) => ({
+      ...item,
+      unit_price_cents: convertEurCentsToUnitAmount(
+        item.unit_price_cents,
+        targetCurrency
+      ),
+    }));
+    const convertedSubtotal = convertedItems.reduce(
+      (sum, item) => sum + item.unit_price_cents * item.quantity,
+      0
+    );
+    const convertedDiscount = convertEurCentsToUnitAmount(
+      discountCents,
+      targetCurrency
+    );
+    const convertedShipping = convertEurCentsToUnitAmount(
+      shippingEurCents,
+      targetCurrency
+    );
+    const convertedTotal = Math.max(
+      0,
+      convertedSubtotal - convertedDiscount + convertedShipping
+    );
 
     const orderNumber = `KN-${new Date().getFullYear()}-${Math.floor(
       100000 + Math.random() * 900000
@@ -220,12 +254,12 @@ export async function POST(request: Request) {
         customer_phone: customerPhone || null,
         shipping_address: shippingAddress,
         status: "pending",
-        subtotal_cents: subtotalCents,
-        shipping_cents: shippingCents,
-        discount_cents: discountCents,
+        subtotal_cents: convertedSubtotal,
+        shipping_cents: convertedShipping,
+        discount_cents: convertedDiscount,
         coupon_code: appliedCouponCode,
-        total_cents: totalCents,
-        currency: "EUR",
+        total_cents: convertedTotal,
+        currency: targetCurrency,
       })
       .select()
       .single();
@@ -238,7 +272,7 @@ export async function POST(request: Request) {
     }
 
     const { error: itemsError } = await dbClient.from("shop_order_items").insert(
-      orderItemsPayload.map((oi) => ({
+      convertedItems.map((oi) => ({
         ...oi,
         order_id: order.id,
       }))
@@ -256,9 +290,9 @@ export async function POST(request: Request) {
       request.headers.get("origin") ||
       "http://localhost:3000";
 
-    const lineItems = orderItemsPayload.map((item) => ({
+    const lineItems = convertedItems.map((item) => ({
       price_data: {
-        currency: "eur",
+        currency: stripeCurrency,
         unit_amount: item.unit_price_cents,
         product_data: {
           name: item.variant_label
@@ -270,13 +304,13 @@ export async function POST(request: Request) {
       quantity: item.quantity,
     }));
 
-    if (shippingCents > 0) {
+    if (convertedShipping > 0) {
       lineItems.push({
         price_data: {
-          currency: "eur",
-          unit_amount: shippingCents,
+          currency: stripeCurrency,
+          unit_amount: convertedShipping,
           product_data: {
-            name: "Livraison Express 24/48h",
+            name: "Livraison Rapide 24/48h",
             images: [],
           },
         },
@@ -285,10 +319,10 @@ export async function POST(request: Request) {
     }
 
     let stripeDiscounts: Array<{ coupon: string }> | undefined;
-    if (discountCents > 0 && appliedCouponCode) {
+    if (convertedDiscount > 0 && appliedCouponCode) {
       const stripeCoupon = await stripe.coupons.create({
-        amount_off: discountCents,
-        currency: "eur",
+        amount_off: convertedDiscount,
+        currency: stripeCurrency,
         duration: "once",
         name: appliedCouponCode,
       });

@@ -13,9 +13,10 @@ import {
   Heart,
 } from "lucide-react";
 import type { ShopProduct } from "@/types/shop";
-import { discountPercent, formatPrice } from "@/lib/format";
+import { discountPercent } from "@/lib/format";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
+import { useCurrency } from "@/context/CurrencyContext";
 
 interface ProductDetailClientProps {
   product: ShopProduct;
@@ -24,6 +25,7 @@ interface ProductDetailClientProps {
 export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const { addItem } = useCart();
   const { isFavorite, toggleFavorite } = useWishlist();
+  const { formatEur } = useCurrency();
   const fav = isFavorite(product.id);
   const images =
     product.gallery_urls && product.gallery_urls.length > 0
@@ -155,12 +157,12 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         {/* Price */}
         <div className="mt-6 flex items-baseline gap-3">
           <span className="text-3xl font-extrabold text-white">
-            {formatPrice(activePriceCents, product.currency)}
+            {formatEur(activePriceCents)}
           </span>
           {product.compare_at_price_cents &&
             product.compare_at_price_cents > activePriceCents && (
               <span className="text-lg text-zinc-500 line-through">
-                {formatPrice(product.compare_at_price_cents, product.currency)}
+                {formatEur(product.compare_at_price_cents)}
               </span>
             )}
           <span className="text-xs text-zinc-500">TTC</span>
@@ -195,7 +197,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                     </span>
                     <div className="mt-1 flex w-full items-center justify-between text-xs">
                       <span className="font-bold text-orange-400">
-                        {formatPrice(variant.price_cents, product.currency)}
+                        {formatEur(variant.price_cents)}
                       </span>
                       <span
                         className={

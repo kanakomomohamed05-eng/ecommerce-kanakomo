@@ -123,6 +123,46 @@ export interface ShopCoupon {
   created_at: string;
 }
 
+export type SupportedCurrency = "XOF" | "EUR" | "USD";
+
+export interface ShopAd {
+  id: string;
+  title: string;
+  subtitle: string;
+  badge_text: string | null;
+  cta_label: string;
+  cta_href: string;
+  image_url: string | null;
+  placement: "top_bar" | "home_banner" | "catalog_banner";
+  is_active: boolean;
+  sort_order: number;
+  created_at: string;
+}
+
+export interface ShopProfile {
+  user_id: string;
+  full_name: string;
+  email: string;
+  phone: string | null;
+  city: string | null;
+  country: string | null;
+  created_at: string;
+}
+
+export interface ShopMessage {
+  id: string;
+  conversation_user_id: string;
+  sender_id: string;
+  sender_name: string;
+  sender_role: "client" | "admin";
+  message_type: "text" | "audio" | "image";
+  content: string | null;
+  media_url: string | null;
+  audio_duration_sec: number | null;
+  is_read: boolean;
+  created_at: string;
+}
+
 export interface CartItem {
   cartKey: string;
   productId: string;

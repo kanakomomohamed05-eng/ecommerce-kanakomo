@@ -9,6 +9,7 @@ import {
 import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
 import { SUPER_ADMIN_EMAIL, type AdminUserSummary } from "@/lib/admin";
 import type {
+  ShopAd,
   ShopCategory,
   ShopCoupon,
   ShopOrder,
@@ -60,6 +61,7 @@ export default async function AdminPage() {
     { data: ordersData },
     { data: categoriesData },
     { data: couponsData },
+    { data: adsData },
   ] = await Promise.all([
     supabase
       .from("shop_products")
@@ -77,6 +79,10 @@ export default async function AdminPage() {
       .from("shop_coupons")
       .select("*")
       .order("created_at", { ascending: false }),
+    supabase
+      .from("shop_ads")
+      .select("*")
+      .order("sort_order", { ascending: true }),
   ]);
 
   let usersSummary: AdminUserSummary[] = [];
@@ -110,6 +116,7 @@ export default async function AdminPage() {
       initialOrders={(ordersData ?? []) as ShopOrder[]}
       initialCategories={(categoriesData ?? []) as ShopCategory[]}
       initialCoupons={(couponsData ?? []) as ShopCoupon[]}
+      initialAds={(adsData ?? []) as ShopAd[]}
       initialUsers={usersSummary}
       isSuperAdmin={user.email?.toLowerCase() === SUPER_ADMIN_EMAIL}
     />

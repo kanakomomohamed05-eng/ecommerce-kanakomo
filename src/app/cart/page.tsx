@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { Minus, Plus, Trash2, ShoppingBag, ArrowRight, ShieldCheck } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { formatPrice, FREE_SHIPPING_THRESHOLD_CENTS } from "@/lib/format";
+import { useCurrency } from "@/context/CurrencyContext";
+import { FREE_SHIPPING_THRESHOLD_CENTS } from "@/lib/format";
 
 export default function CartPage() {
   const {
@@ -15,6 +16,7 @@ export default function CartPage() {
     removeItem,
     clearCart,
   } = useCart();
+  const { formatEur } = useCurrency();
 
   if (items.length === 0) {
     return (
@@ -85,7 +87,7 @@ export default function CartPage() {
                   </p>
                 )}
                 <p className="mt-1 text-sm text-zinc-400">
-                  {formatPrice(item.priceCents)} / unité
+                  {formatEur(item.priceCents)} / unité
                 </p>
               </div>
 
@@ -114,7 +116,7 @@ export default function CartPage() {
                 </div>
 
                 <p className="min-w-24 text-right text-base font-bold text-white">
-                  {formatPrice(item.priceCents * item.quantity)}
+                  {formatEur(item.priceCents * item.quantity)}
                 </p>
 
                 <button
@@ -136,24 +138,24 @@ export default function CartPage() {
             <div className="space-y-2.5 text-sm">
               <div className="flex justify-between text-zinc-400">
                 <span>Sous-total</span>
-                <span className="text-white">{formatPrice(subtotalCents)}</span>
+                <span className="text-white">{formatEur(subtotalCents)}</span>
               </div>
               <div className="flex justify-between text-zinc-400">
                 <span>Livraison express</span>
                 <span className="text-white">
-                  {shippingCents === 0 ? "Offerte" : formatPrice(shippingCents)}
+                  {shippingCents === 0 ? "Offerte" : formatEur(shippingCents)}
                 </span>
               </div>
               {subtotalCents < FREE_SHIPPING_THRESHOLD_CENTS && (
                 <p className="text-xs text-orange-400">
                   Ajoutez{" "}
-                  {formatPrice(FREE_SHIPPING_THRESHOLD_CENTS - subtotalCents)}{" "}
+                  {formatEur(FREE_SHIPPING_THRESHOLD_CENTS - subtotalCents)}{" "}
                   pour bénéficier de la livraison gratuite.
                 </p>
               )}
               <div className="flex justify-between border-t border-white/10 pt-3 text-base font-bold text-white">
                 <span>Total TTC</span>
-                <span>{formatPrice(totalCents)}</span>
+                <span>{formatEur(totalCents)}</span>
               </div>
             </div>
 

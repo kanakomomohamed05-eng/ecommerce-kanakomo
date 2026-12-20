@@ -2,10 +2,14 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
 import { WishlistProvider } from "@/context/WishlistContext";
+import { CurrencyProvider } from "@/context/CurrencyContext";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { CartDrawer } from "@/components/cart/CartDrawer";
-import { getAuthContext } from "@/lib/supabase/server";
+import { PromoTopBar } from "@/components/ads/PromoTopBar";
+import { FloatingWhatsAppButton } from "@/components/chat/FloatingWhatsAppButton";
+import { createClient, getAuthContext } from "@/lib/supabase/server";
+import type { ShopAd } from "@/types/shop";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -33,19 +37,36 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const { user, isAdmin } = await getAuthContext();
+  const [{ user, isAdmin }, supabase] = await Promise.all([
+    getAuthContext(),
+    createClient(),
+  ]);
+
+  const { data: topAds } = await supabase
+    .from("shop_ads")
+    .select("*")
+    .eq("is_active", true)
+    .eq("placement", "top_bar")
+    .order("sort_order", { ascending: true })
+    .limit(1);
+
+  const topBarAd = ((topAds ?? []) as ShopAd[])[0] ?? null;
 
   return (
     <html lang="fr" className="h-full antialiased overflow-x-hidden">
       <body className="min-h-dvh flex flex-col bg-zinc-950 text-zinc-100 overflow-x-hidden">
-        <WishlistProvider userId={user?.id ?? null}>
-          <CartProvider>
-            <Navbar userEmail={user?.email ?? null} isAdmin={isAdmin} />
-            <CartDrawer />
-            <main className="flex-1">{children}</main>
-            <Footer />
-          </CartProvider>
-        </WishlistProvider>
+        <CurrencyProvider>
+          <WishlistProvider userId={user?.id ?? null}>
+            <CartProvider>
+              <PromoTopBar ad={topBarAd} />
+              <Navbar userEmail={user?.email ?? null} isAdmin={isAdmin} />
+              <CartDrawer />
+              <main className="flex-1">{children}</main>
+              <FloatingWhatsAppButton />
+              <Footer />
+            </CartProvider>
+          </WishlistProvider>
+        </CurrencyProvider>
       </body>
     </html>
   );

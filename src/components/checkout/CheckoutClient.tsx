@@ -13,7 +13,8 @@ import {
   X,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { formatPrice } from "@/lib/format";
+import { useCurrency } from "@/context/CurrencyContext";
+import type { SupportedCurrency } from "@/types/shop";
 
 interface CheckoutClientProps {
   stripeConfigured: boolean;
@@ -26,6 +27,7 @@ interface CheckoutClientProps {
 
 export function CheckoutClient({ stripeConfigured, user }: CheckoutClientProps) {
   const { items, subtotalCents, shippingCents, totalCents } = useCart();
+  const { currency, setCurrency, formatEur } = useCurrency();
 
   const [customerName, setCustomerName] = useState(user?.name || "");
   const [customerEmail, setCustomerEmail] = useState(user?.email || "");
@@ -116,6 +118,7 @@ export function CheckoutClient({ stripeConfigured, user }: CheckoutClientProps) 
           customerName,
           customerEmail,
           customerPhone,
+          currency,
           shippingAddress: {
             line1,
             line2,
@@ -336,6 +339,37 @@ export function CheckoutClient({ stripeConfigured, user }: CheckoutClientProps) 
             </div>
           </div>
 
+          <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-6 space-y-3">
+            <h2 className="text-base font-semibold text-white">
+              Devise de paiement
+            </h2>
+            <p className="text-xs text-zinc-400">
+              Choisissez la devise dans laquelle vous souhaitez régler par carte bancaire ou carte prépayée :
+            </p>
+            <div className="grid grid-cols-3 gap-2.5">
+              {(
+                [
+                  { code: "XOF", label: "Franc CFA (F CFA)" },
+                  { code: "EUR", label: "Euro (€)" },
+                  { code: "USD", label: "Dollar ($)" },
+                ] as Array<{ code: SupportedCurrency; label: string }>
+              ).map((opt) => (
+                <button
+                  key={opt.code}
+                  type="button"
+                  onClick={() => setCurrency(opt.code)}
+                  className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition cursor-pointer ${
+                    currency === opt.code
+                      ? "border-amber-500 bg-amber-500/15 text-amber-300"
+                      : "border-white/10 bg-zinc-950 text-zinc-400 hover:border-white/25 hover:text-white"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <button
             type="submit"
             disabled={loading || !stripeConfigured}
@@ -346,7 +380,7 @@ export function CheckoutClient({ stripeConfigured, user }: CheckoutClientProps) 
             ) : (
               <>
                 <CreditCard className="h-5 w-5" />
-                Payer {formatPrice(finalTotalCents)} avec Stripe
+                Payer {formatEur(finalTotalCents)} avec Stripe
               </>
             )}
           </button>
@@ -391,7 +425,7 @@ export function CheckoutClient({ stripeConfigured, user }: CheckoutClientProps) 
                     </div>
                   </div>
                   <p className="font-medium text-zinc-200">
-                    {formatPrice(item.priceCents * item.quantity)}
+                    {formatEur(item.priceCents * item.quantity)}
                   </p>
                 </li>
               ))}
@@ -443,23 +477,23 @@ export function CheckoutClient({ stripeConfigured, user }: CheckoutClientProps) 
             <div className="mt-4 space-y-2 border-t border-white/10 pt-4 text-sm">
               <div className="flex justify-between text-zinc-400">
                 <span>Sous-total</span>
-                <span className="text-white">{formatPrice(subtotalCents)}</span>
+                <span className="text-white">{formatEur(subtotalCents)}</span>
               </div>
               {discountCents > 0 && (
                 <div className="flex justify-between text-emerald-400">
                   <span>Remise ({appliedCoupon?.code})</span>
-                  <span>-{formatPrice(discountCents)}</span>
+                  <span>-{formatEur(discountCents)}</span>
                 </div>
               )}
               <div className="flex justify-between text-zinc-400">
                 <span>Livraison express</span>
                 <span className="text-white">
-                  {shippingCents === 0 ? "Offerte" : formatPrice(shippingCents)}
+                  {shippingCents === 0 ? "Offerte" : formatEur(shippingCents)}
                 </span>
               </div>
               <div className="flex justify-between border-t border-white/10 pt-3 text-base font-bold text-white">
                 <span>Total TTC</span>
-                <span>{formatPrice(finalTotalCents)}</span>
+                <span>{formatEur(finalTotalCents)}</span>
               </div>
             </div>
           </div>

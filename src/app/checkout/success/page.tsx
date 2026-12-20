@@ -20,6 +20,7 @@ export default async function CheckoutSuccessPage({
   const { session_id } = await searchParams;
   let orderNumber: string | null = null;
   let amountTotal: number | null = null;
+  let currencyCode = "EUR";
   let customerEmail: string | null = null;
 
   if (session_id) {
@@ -29,6 +30,7 @@ export default async function CheckoutSuccessPage({
         const session = await stripe.checkout.sessions.retrieve(session_id);
         orderNumber = session.metadata?.order_number ?? null;
         amountTotal = session.amount_total ?? null;
+        currencyCode = (session.currency || "eur").toUpperCase();
         customerEmail =
           session.customer_details?.email ?? session.customer_email ?? null;
 
@@ -155,7 +157,7 @@ export default async function CheckoutSuccessPage({
             <div className="flex justify-between border-t border-white/10 pt-3 font-bold">
               <span className="text-zinc-300">Montant payé</span>
               <span className="text-emerald-400">
-                {formatPrice(amountTotal)}
+                {formatPrice(amountTotal, currencyCode)}
               </span>
             </div>
           )}

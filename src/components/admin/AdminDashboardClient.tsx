@@ -18,6 +18,7 @@ import {
   Truck,
   Users,
   ShieldCheck,
+  Megaphone,
 } from "lucide-react";
 import type { AdminUserSummary } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/client";
@@ -29,6 +30,7 @@ import {
 } from "@/lib/format";
 import type {
   OrderStatus,
+  ShopAd,
   ShopCategory,
   ShopCoupon,
   ShopOrder,
@@ -42,11 +44,12 @@ interface AdminDashboardClientProps {
   initialOrders: ShopOrder[];
   initialCategories: ShopCategory[];
   initialCoupons: ShopCoupon[];
+  initialAds: ShopAd[];
   initialUsers: AdminUserSummary[];
   isSuperAdmin: boolean;
 }
 
-type Tab = "products" | "orders" | "coupons" | "categories" | "users";
+type Tab = "products" | "orders" | "coupons" | "ads" | "categories" | "users";
 
 const EMPTY_FORM = {
   id: "",
@@ -70,6 +73,7 @@ export function AdminDashboardClient({
   initialOrders,
   initialCategories,
   initialCoupons,
+  initialAds,
   initialUsers,
   isSuperAdmin,
 }: AdminDashboardClientProps) {
@@ -80,7 +84,18 @@ export function AdminDashboardClient({
   const [categories, setCategories] =
     useState<ShopCategory[]>(initialCategories);
   const [coupons, setCoupons] = useState<ShopCoupon[]>(initialCoupons);
+  const [ads, setAds] = useState<ShopAd[]>(initialAds);
   const [users, setUsers] = useState<AdminUserSummary[]>(initialUsers);
+
+  // Ads creation form
+  const [adTitle, setAdTitle] = useState("");
+  const [adSubtitle, setAdSubtitle] = useState("");
+  const [adBadge, setAdBadge] = useState("PUBLICITÉ");
+  const [adCtaLabel, setAdCtaLabel] = useState("Découvrir");
+  const [adCtaHref, setAdCtaHref] = useState("/products");
+  const [adPlacement, setAdPlacement] = useState<"top_bar" | "home_banner" | "catalog_banner">("home_banner");
+  const [adImageUrl, setAdImageUrl] = useState("");
+  const [adSaving, setAdSaving] = useState(false);
 
   // User/Admin creation form
   const [newUserName, setNewUserName] = useState("");
@@ -523,6 +538,60 @@ export function AdminDashboardClient({
     }
   };
 
+  const handleCreateAd = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!adTitle.trim() || !adSubtitle.trim()) return;
+    setAdSaving(true);
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from("shop_ads")
+      .insert({
+        title: adTitle.trim(),
+        subtitle: adSubtitle.trim(),
+        badge_text: adBadge.trim() || "PUBLICITÉ",
+        cta_label: adCtaLabel.trim() || "Découvrir",
+        cta_href: adCtaHref.trim() || "/products",
+        placement: adPlacement,
+        image_url: adImageUrl.trim() || null,
+        is_active: true,
+        sort_order: ads.length + 1,
+      })
+      .select()
+      .single();
+
+    if (!error && data) {
+      setAds((prev) => [...prev, data as ShopAd]);
+      setAdTitle("");
+      setAdSubtitle("");
+      setAdImageUrl("");
+      router.refresh();
+    }
+    setAdSaving(false);
+  };
+
+  const handleToggleAd = async (ad: ShopAd) => {
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from("shop_ads")
+      .update({ is_active: !ad.is_active })
+      .eq("id", ad.id)
+      .select()
+      .single();
+    if (!error && data) {
+      setAds((prev) => prev.map((a) => (a.id === ad.id ? (data as ShopAd) : a)));
+      router.refresh();
+    }
+  };
+
+  const handleDeleteAd = async (adId: string) => {
+    const supabase = createClient();
+    const { error } = await supabase.from("shop_ads").delete().eq("id", adId);
+    if (!error) {
+      setAds((prev) => prev.filter((a) => a.id !== adId));
+      router.refresh();
+    }
+  };
+
   const handleCreateCategory = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!catName.trim()) return;
@@ -614,6 +683,7 @@ export function AdminDashboardClient({
           { id: "products" as Tab, label: `Produits (${products.length})`, icon: Package },
           { id: "orders" as Tab, label: `Commandes (${orders.length})`, icon: ShoppingCart },
           { id: "coupons" as Tab, label: `Codes promo (${coupons.length})`, icon: Tag },
+          { id: "ads" as Tab, label: `Publicités (${ads.length})`, icon: Megaphone },
           { id: "categories" as Tab, label: `Rayons (${categories.length})`, icon: Layers },
           { id: "users" as Tab, label: `Utilisateurs & Admins (${users.length})`, icon: Users },
         ].map((t) => {
@@ -962,6 +1032,166 @@ export function AdminDashboardClient({
                   </button>
                   <button
                     onClick={() => handleDeleteCoupon(coupon.id)}
+                    className="rounded-lg border border-white/10 p-2 text-zinc-400 hover:text-rose-400 cursor-pointer"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Ads Tab */}
+      {tab === "ads" && (
+        <div className="mt-6 grid gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <form
+              onSubmit={handleCreateAd}
+              className="rounded-2xl border border-white/10 bg-zinc-900/60 p-6 space-y-4"
+            >
+              <h2 className="text-base font-semibold text-white">
+                Créer une publicité / bannière promo
+              </h2>
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">
+                  Emplacement
+                </label>
+                <select
+                  value={adPlacement}
+                  onChange={(e) =>
+                    setAdPlacement(
+                      e.target.value as "top_bar" | "home_banner" | "catalog_banner"
+                    )
+                  }
+                  className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none"
+                >
+                  <option value="top_bar">Barre d&apos;annonce (haut du site)</option>
+                  <option value="home_banner">Bannière Page d&apos;accueil</option>
+                  <option value="catalog_banner">Bannière Catalogue</option>
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">
+                  Badge (ex. PROMO, NOUVEAUTÉ)
+                </label>
+                <input
+                  type="text"
+                  value={adBadge}
+                  onChange={(e) => setAdBadge(e.target.value)}
+                  className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">
+                  Titre de la publicité *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={adTitle}
+                  onChange={(e) => setAdTitle(e.target.value)}
+                  placeholder="Ex. Promo Pommades Karité -20%"
+                  className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">
+                  Texte / Description *
+                </label>
+                <textarea
+                  rows={2}
+                  required
+                  value={adSubtitle}
+                  onChange={(e) => setAdSubtitle(e.target.value)}
+                  placeholder="Profitez de nos offres beauté..."
+                  className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="mb-1 block text-xs text-zinc-400">
+                    Texte bouton
+                  </label>
+                  <input
+                    type="text"
+                    value={adCtaLabel}
+                    onChange={(e) => setAdCtaLabel(e.target.value)}
+                    className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-orange-500 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs text-zinc-400">
+                    Lien cible
+                  </label>
+                  <input
+                    type="text"
+                    value={adCtaHref}
+                    onChange={(e) => setAdCtaHref(e.target.value)}
+                    placeholder="/products"
+                    className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-orange-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">
+                  URL Image (optionnel)
+                </label>
+                <input
+                  type="url"
+                  value={adImageUrl}
+                  onChange={(e) => setAdImageUrl(e.target.value)}
+                  placeholder="https://..."
+                  className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2 text-sm text-white focus:border-orange-500 focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={adSaving}
+                className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-orange-400 disabled:opacity-50 cursor-pointer"
+              >
+                {adSaving ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Plus className="h-4 w-4" />
+                )}
+                Publier la publicité
+              </button>
+            </form>
+          </div>
+
+          <div className="lg:col-span-7 space-y-3">
+            {ads.map((ad) => (
+              <div
+                key={ad.id}
+                className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-zinc-900/50 p-4"
+              >
+                <div className="flex-1 min-w-[200px]">
+                  <div className="flex items-center gap-2">
+                    <span className="rounded bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-300">
+                      {ad.placement}
+                    </span>
+                    <span className="text-xs text-zinc-500">{ad.badge_text}</span>
+                  </div>
+                  <p className="mt-1 font-semibold text-white">{ad.title}</p>
+                  <p className="mt-0.5 text-xs text-zinc-400 line-clamp-2">
+                    {ad.subtitle}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => handleToggleAd(ad)}
+                    className={`rounded-full border px-2.5 py-1 text-xs font-medium cursor-pointer ${
+                      ad.is_active
+                        ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-300"
+                        : "border-zinc-700 bg-zinc-800 text-zinc-400"
+                    }`}
+                  >
+                    {ad.is_active ? "Active" : "Masquée"}
+                  </button>
+                  <button
+                    onClick={() => handleDeleteAd(ad.id)}
                     className="rounded-lg border border-white/10 p-2 text-zinc-400 hover:text-rose-400 cursor-pointer"
                   >
                     <Trash2 className="h-4 w-4" />

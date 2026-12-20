@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { ProductCard } from "@/components/products/ProductCard";
-import type { ShopCategory, ShopProduct } from "@/types/shop";
+import { AdBanner } from "@/components/ads/AdBanner";
+import type { ShopAd, ShopCategory, ShopProduct } from "@/types/shop";
 
 export const metadata = {
   title: "Boutique Cosmétiques, Pommades & Divers — Kanakomo Beauté",
@@ -58,8 +59,18 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       .order("created_at", { ascending: false });
   }
 
-  const { data: productsData } = await productQuery;
+  const [{ data: productsData }, { data: catalogAdsData }] = await Promise.all([
+    productQuery,
+    supabase
+      .from("shop_ads")
+      .select("*")
+      .eq("is_active", true)
+      .eq("placement", "catalog_banner")
+      .order("sort_order", { ascending: true })
+      .limit(1),
+  ]);
   const products = (productsData ?? []) as ShopProduct[];
+  const catalogAd = ((catalogAdsData ?? []) as ShopAd[])[0] ?? null;
 
   const buildUrl = (overrides: Record<string, string | undefined>) => {
     const next = new URLSearchParams();
@@ -175,6 +186,13 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
           </Link>
         )}
       </div>
+
+      {/* Catalog Ad Banner */}
+      {catalogAd && (
+        <div className="mt-6">
+          <AdBanner ad={catalogAd} />
+        </div>
+      )}
 
       {/* Grid */}
       {products.length === 0 ? (

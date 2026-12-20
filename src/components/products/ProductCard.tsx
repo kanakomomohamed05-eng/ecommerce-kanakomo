@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { ShoppingBag, Star, Heart } from "lucide-react";
 import type { ShopProduct } from "@/types/shop";
-import { discountPercent, formatPrice } from "@/lib/format";
+import { discountPercent } from "@/lib/format";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
+import { useCurrency } from "@/context/CurrencyContext";
 
 interface ProductCardProps {
   product: ShopProduct;
@@ -14,6 +15,7 @@ interface ProductCardProps {
 export function ProductCard({ product }: ProductCardProps) {
   const { addItem } = useCart();
   const { isFavorite, toggleFavorite } = useWishlist();
+  const { formatEur } = useCurrency();
   const fav = isFavorite(product.id);
   const discount = discountPercent(
     product.price_cents,
@@ -86,11 +88,11 @@ export function ProductCard({ product }: ProductCardProps) {
             {product.compare_at_price_cents &&
               product.compare_at_price_cents > product.price_cents && (
                 <p className="text-xs text-zinc-500 line-through">
-                  {formatPrice(product.compare_at_price_cents, product.currency)}
+                  {formatEur(product.compare_at_price_cents)}
                 </p>
               )}
             <p className="text-lg font-bold text-white">
-              {formatPrice(product.price_cents, product.currency)}
+              {formatEur(product.price_cents)}
             </p>
           </div>
 

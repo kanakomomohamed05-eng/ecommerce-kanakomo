@@ -2,28 +2,38 @@ import Link from "next/link";
 import { ArrowRight, Sparkles, Leaf, ShieldCheck, Heart } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { ProductCard } from "@/components/products/ProductCard";
+import { AdBanner } from "@/components/ads/AdBanner";
 import { formatPrice } from "@/lib/format";
-import type { ShopCategory, ShopProduct } from "@/types/shop";
+import type { ShopAd, ShopCategory, ShopProduct } from "@/types/shop";
 
 export default async function HomePage() {
   const supabase = await createClient();
 
-  const [{ data: categoriesData }, { data: featuredData }] = await Promise.all([
-    supabase
-      .from("shop_categories")
-      .select("*")
-      .order("sort_order", { ascending: true }),
-    supabase
-      .from("shop_products")
-      .select("*")
-      .eq("is_active", true)
-      .eq("featured", true)
-      .order("created_at", { ascending: false })
-      .limit(6),
-  ]);
+  const [{ data: categoriesData }, { data: featuredData }, { data: adsData }] =
+    await Promise.all([
+      supabase
+        .from("shop_categories")
+        .select("*")
+        .order("sort_order", { ascending: true }),
+      supabase
+        .from("shop_products")
+        .select("*")
+        .eq("is_active", true)
+        .eq("featured", true)
+        .order("created_at", { ascending: false })
+        .limit(6),
+      supabase
+        .from("shop_ads")
+        .select("*")
+        .eq("is_active", true)
+        .eq("placement", "home_banner")
+        .order("sort_order", { ascending: true })
+        .limit(2),
+    ]);
 
   const categories = (categoriesData ?? []) as ShopCategory[];
   const featuredProducts = (featuredData ?? []) as ShopProduct[];
+  const homeAds = (adsData ?? []) as ShopAd[];
   const heroProduct =
     featuredProducts.find((p) => p.slug === "pommade-royale-karite-pur") ??
     featuredProducts[0];
@@ -164,6 +174,15 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
+
+      {/* Dynamic Advertising Banners */}
+      {homeAds.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-6">
+          {homeAds.map((ad) => (
+            <AdBanner key={ad.id} ad={ad} />
+          ))}
+        </section>
+      )}
 
       {/* Featured Products */}
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">

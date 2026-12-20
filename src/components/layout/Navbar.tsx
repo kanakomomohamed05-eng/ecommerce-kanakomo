@@ -12,9 +12,12 @@ import {
   X,
   Sparkles,
   Heart,
+  MessageCircle,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
+import { useCurrency } from "@/context/CurrencyContext";
+import type { SupportedCurrency } from "@/types/shop";
 
 interface NavbarProps {
   userEmail: string | null;
@@ -35,6 +38,7 @@ export function Navbar({ userEmail, isAdmin }: NavbarProps) {
   const router = useRouter();
   const { itemCount, openCart } = useCart();
   const { count: wishlistCount } = useWishlist();
+  const { currency, setCurrency } = useCurrency();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -82,6 +86,18 @@ export function Navbar({ userEmail, isAdmin }: NavbarProps) {
 
         {/* Actions */}
         <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Currency Switcher (Desktop/Tablet) */}
+          <select
+            aria-label="Choisir la devise"
+            value={currency}
+            onChange={(e) => setCurrency(e.target.value as SupportedCurrency)}
+            className="hidden sm:block h-10 rounded-xl border border-white/10 bg-zinc-900 px-2.5 text-xs font-semibold text-amber-300 focus:border-amber-500 focus:outline-none cursor-pointer"
+          >
+            <option value="XOF">FCFA</option>
+            <option value="EUR">EUR €</option>
+            <option value="USD">USD $</option>
+          </select>
+
           <button
             onClick={() => setSearchOpen((v) => !v)}
             aria-label="Rechercher"
@@ -89,6 +105,15 @@ export function Navbar({ userEmail, isAdmin }: NavbarProps) {
           >
             <Search className="h-4 w-4" />
           </button>
+
+          <Link
+            href="/chat"
+            aria-label="Discussion WhatsApp"
+            title="Discuter avec Mohamed Kanakomo"
+            className="hidden sm:flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 transition hover:bg-emerald-500/20"
+          >
+            <MessageCircle className="h-4 w-4" />
+          </Link>
 
           <Link
             href="/wishlist"
@@ -191,6 +216,34 @@ export function Navbar({ userEmail, isAdmin }: NavbarProps) {
               </Link>
             ))}
             <div className="my-2 border-t border-white/10" />
+            <div className="flex items-center justify-between px-3 py-2">
+              <span className="text-xs font-medium uppercase tracking-wider text-zinc-400">
+                Devise
+              </span>
+              <div className="inline-flex gap-1 rounded-lg border border-white/10 bg-zinc-900 p-1">
+                {(["XOF", "EUR", "USD"] as SupportedCurrency[]).map((code) => (
+                  <button
+                    key={code}
+                    type="button"
+                    onClick={() => setCurrency(code)}
+                    className={`rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer ${
+                      currency === code
+                        ? "bg-amber-500 text-zinc-950"
+                        : "text-zinc-400"
+                    }`}
+                  >
+                    {code === "XOF" ? "FCFA" : code === "EUR" ? "€" : "$"}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <Link
+              href="/chat"
+              onClick={() => setMobileOpen(false)}
+              className="rounded-xl px-3 py-3 text-sm font-semibold text-emerald-400 hover:bg-emerald-500/10"
+            >
+              WhatsApp • Discuter avec Mohamed Kanakomo
+            </Link>
             <Link
               href="/wishlist"
               onClick={() => setMobileOpen(false)}
