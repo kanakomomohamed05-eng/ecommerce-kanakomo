@@ -83,7 +83,12 @@ export default async function HomePage() {
           <div className="lg:col-span-5">
             <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-zinc-900/80 p-3 shadow-2xl">
               <img
-                src="https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=1000&q=85"
+                src={
+                  featuredProducts.find(
+                    (p) => p.slug === "iphone-16-pro-titane-256"
+                  )?.image_url ||
+                  "https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?auto=format&fit=crop&w=1000&q=80"
+                }
                 alt="iPhone 16 Pro Titane"
                 className="aspect-[4/3] w-full rounded-2xl object-cover"
               />
