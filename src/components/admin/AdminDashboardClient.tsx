@@ -23,6 +23,7 @@ import {
   Bell,
   ExternalLink,
   FileText,
+  Download,
 } from "lucide-react";
 import type { AdminUserSummary } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/client";
@@ -1492,6 +1493,49 @@ export function AdminDashboardClient({
                 )}
               </div>
             </form>
+
+            {/* WhatsApp Status 6-Part Promo Video Pack for Mohamed Kanakomo */}
+            <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-bold text-emerald-300">
+                    🎬 Pack Statuts WhatsApp (6 Parties • Format 9:16)
+                  </h3>
+                  <p className="mt-0.5 text-xs text-zinc-300">
+                    Téléchargez les 6 parties tutoriel + pub sur votre téléphone pour les publier dans votre Statut WhatsApp !
+                  </p>
+                </div>
+                <a
+                  href="/videos/promo-complete-whatsapp-9x16.mp4"
+                  download="Kanakomo-Beaute-Video-Complete-9x16.mp4"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-bold text-zinc-950 hover:bg-emerald-400"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Vidéo complète (33 s)
+                </a>
+              </div>
+
+              <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                {[
+                  { n: 1, title: "1/6 • Accueil Kanakomo Beauté" },
+                  { n: 2, title: "2/6 • Choisir vos 24 soins" },
+                  { n: 3, title: "3/6 • Panier & Codes Promo" },
+                  { n: 4, title: "4/6 • Paiement FCFA / Mobile Money" },
+                  { n: 5, title: "5/6 • WhatsApp Direct & Vocaux" },
+                  { n: 6, title: "6/6 • Livraison, Facture & Lien" },
+                ].map((clip) => (
+                  <a
+                    key={clip.n}
+                    href={`/videos/statut-whatsapp-${clip.n}.mp4`}
+                    download={`Kanakomo-Statut-WhatsApp-Partie-${clip.n}.mp4`}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-zinc-950/80 px-3 py-2.5 text-xs text-white transition hover:border-emerald-400"
+                  >
+                    <span className="truncate font-medium">{clip.title}</span>
+                    <Download className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                  </a>
+                ))}
+              </div>
+            </div>
 
             <div className="space-y-3">
             {ads.map((ad) => (
