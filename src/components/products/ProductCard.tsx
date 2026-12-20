@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ShoppingBag, Star, Heart } from "lucide-react";
+import { ShoppingBag, Star, Heart, Eye } from "lucide-react";
 import type { ShopProduct } from "@/types/shop";
 import { discountPercent } from "@/lib/format";
 import { useCart } from "@/context/CartContext";
@@ -63,13 +63,21 @@ export function ProductCard({ product }: ProductCardProps) {
 
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-center justify-between gap-2 text-xs">
-          <span className="font-semibold uppercase tracking-wider text-orange-400">
+          <span className="font-semibold uppercase tracking-wider text-amber-400 truncate">
             {product.brand}
           </span>
-          <span className="inline-flex items-center gap-1 text-zinc-400">
-            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-            {Number(product.rating_avg).toFixed(1)}
-          </span>
+          <div className="flex items-center gap-2 shrink-0 text-zinc-400">
+            {typeof product.views_count === "number" && (
+              <span className="inline-flex items-center gap-0.5 text-[11px] text-zinc-500">
+                <Eye className="h-3 w-3" />
+                {product.views_count}
+              </span>
+            )}
+            <span className="inline-flex items-center gap-0.5">
+              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+              {Number(product.rating_avg).toFixed(1)}
+            </span>
+          </div>
         </div>
 
         <Link

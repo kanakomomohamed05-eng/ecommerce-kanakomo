@@ -7,11 +7,15 @@ import {
   User as UserIcon,
   FileText,
   Truck,
+  MessageCircle,
+  Heart,
+  Mail,
 } from "lucide-react";
 import { createClient, getAuthContext } from "@/lib/supabase/server";
 import { formatDate, formatPrice, ORDER_STATUS_META } from "@/lib/format";
 import { SignOutButton } from "@/components/auth/SignOutButton";
-import type { ShopOrder } from "@/types/shop";
+import { ProfileEditor } from "@/components/account/ProfileEditor";
+import type { ShopOrder, ShopProfile } from "@/types/shop";
 
 export const metadata = {
   title: "Mon Compte — Kanakomo Beauté",
@@ -24,13 +28,21 @@ export default async function AccountPage() {
   }
 
   const supabase = await createClient();
-  const { data: ordersData } = await supabase
-    .from("shop_orders")
-    .select("*, items:shop_order_items(*)")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: false });
+  const [{ data: ordersData }, { data: profileData }] = await Promise.all([
+    supabase
+      .from("shop_orders")
+      .select("*, items:shop_order_items(*)")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("shop_profiles")
+      .select("*")
+      .eq("user_id", user.id)
+      .maybeSingle(),
+  ]);
 
   const orders = (ordersData ?? []) as ShopOrder[];
+  const profile = profileData as ShopProfile | null;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
@@ -67,6 +79,70 @@ export default async function AccountPage() {
           )}
           <SignOutButton />
         </div>
+      </div>
+
+      {/* Quick User Interactions with Mohamed Kanakomo */}
+      <div className="mt-8 grid gap-4 sm:grid-cols-3">
+        <Link
+          href="/chat"
+          className="flex items-center gap-3.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 transition hover:bg-emerald-500/20"
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#00a884] text-white">
+            <MessageCircle className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="text-sm font-bold text-white">WhatsApp Direct</p>
+            <p className="text-xs text-emerald-200/80">
+              Texte, Vocal & Statuts avec Mohamed
+            </p>
+          </div>
+        </Link>
+
+        <Link
+          href="/contact"
+          className="flex items-center gap-3.5 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 transition hover:bg-amber-500/20"
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-zinc-950">
+            <Mail className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="text-sm font-bold text-white">Écrire à l&apos;Admin</p>
+            <p className="text-xs text-amber-200/80">
+              Demande spéciale ou commande en gros
+            </p>
+          </div>
+        </Link>
+
+        <Link
+          href="/wishlist"
+          className="flex items-center gap-3.5 rounded-2xl border border-white/10 bg-zinc-900/70 p-4 transition hover:border-rose-500/40"
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-500/15 text-rose-400">
+            <Heart className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="text-sm font-bold text-white">Mes Favoris</p>
+            <p className="text-xs text-zinc-400">
+              Retrouvez vos soins sauvegardés
+            </p>
+          </div>
+        </Link>
+      </div>
+
+      {/* Editable User Profile */}
+      <div className="mt-6">
+        <ProfileEditor
+          userId={user.id}
+          email={user.email || ""}
+          initialFullName={
+            profile?.full_name || user.user_metadata?.full_name || ""
+          }
+          initialPhone={profile?.phone || user.user_metadata?.phone || ""}
+          initialCity={profile?.city || user.user_metadata?.city || ""}
+          initialCountry={
+            profile?.country || user.user_metadata?.country || "Mali"
+          }
+        />
       </div>
 
       <section className="mt-10">

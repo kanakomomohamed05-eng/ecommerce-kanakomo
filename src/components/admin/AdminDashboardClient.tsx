@@ -24,7 +24,10 @@ import {
   ExternalLink,
   FileText,
   Download,
+  MessageCircle,
+  Inbox,
 } from "lucide-react";
+import Link from "next/link";
 import type { AdminUserSummary } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -38,6 +41,7 @@ import type {
   ShopAd,
   ShopCategory,
   ShopCoupon,
+  ShopInquiry,
   ShopOrder,
   ShopProduct,
   ShopProductVariant,
@@ -54,6 +58,7 @@ interface AdminDashboardClientProps {
   initialAds: ShopAd[];
   initialSettings: ShopSettings | null;
   pushSubscriberCount: number;
+  initialInquiries: ShopInquiry[];
   initialUsers: AdminUserSummary[];
   isSuperAdmin: boolean;
 }
@@ -61,6 +66,7 @@ interface AdminDashboardClientProps {
 type Tab =
   | "products"
   | "orders"
+  | "inquiries"
   | "coupons"
   | "ads"
   | "categories"
@@ -92,6 +98,7 @@ export function AdminDashboardClient({
   initialAds,
   initialSettings,
   pushSubscriberCount,
+  initialInquiries,
   initialUsers,
   isSuperAdmin,
 }: AdminDashboardClientProps) {
@@ -103,7 +110,24 @@ export function AdminDashboardClient({
     useState<ShopCategory[]>(initialCategories);
   const [coupons, setCoupons] = useState<ShopCoupon[]>(initialCoupons);
   const [ads, setAds] = useState<ShopAd[]>(initialAds);
+  const [inquiries, setInquiries] = useState<ShopInquiry[]>(initialInquiries);
   const [users, setUsers] = useState<AdminUserSummary[]>(initialUsers);
+
+  const handleInquiryStatus = async (
+    id: string,
+    status: "new" | "replied" | "resolved"
+  ) => {
+    const supabase = createClient();
+    const { error } = await supabase
+      .from("shop_inquiries")
+      .update({ status })
+      .eq("id", id);
+    if (!error) {
+      setInquiries((prev) =>
+        prev.map((inq) => (inq.id === id ? { ...inq, status } : inq))
+      );
+    }
+  };
 
   // Push Notification Broadcast state
   const [pushTitle, setPushTitle] = useState("Kanakomo Beauté ✨ Promo Flash !");
@@ -796,6 +820,13 @@ export function AdminDashboardClient({
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            href="/chat"
+            className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-2.5 text-sm font-semibold text-emerald-300 transition hover:bg-emerald-500/25"
+          >
+            <MessageCircle className="h-4 w-4" />
+            WhatsApp Admin
+          </Link>
           <a
             href="https://facture-kanakomo-boutique.com"
             target="_blank"
@@ -860,6 +891,7 @@ export function AdminDashboardClient({
         {[
           { id: "products" as Tab, label: `Produits (${products.length})`, icon: Package },
           { id: "orders" as Tab, label: `Commandes (${orders.length})`, icon: ShoppingCart },
+          { id: "inquiries" as Tab, label: `Demandes (${inquiries.length})`, icon: Inbox },
           { id: "coupons" as Tab, label: `Codes promo (${coupons.length})`, icon: Tag },
           { id: "ads" as Tab, label: `Publicités & Push (${ads.length})`, icon: Megaphone },
           { id: "categories" as Tab, label: `Rayons (${categories.length})`, icon: Layers },
@@ -1119,6 +1151,52 @@ export function AdminDashboardClient({
                 })}
               </tbody>
             </table>
+          )}
+        </div>
+      )}
+
+      {/* Inquiries Tab */}
+      {tab === "inquiries" && (
+        <div className="mt-6 space-y-3">
+          {inquiries.length === 0 ? (
+            <div className="rounded-2xl border border-white/10 bg-zinc-900/50 p-12 text-center text-sm text-zinc-400">
+              Aucune demande client envoyée via la page Contact pour le moment.
+            </div>
+          ) : (
+            inquiries.map((inq) => (
+              <div
+                key={inq.id}
+                className="rounded-2xl border border-white/10 bg-zinc-900/60 p-5 space-y-3"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-bold text-white">{inq.subject}</p>
+                    <p className="mt-0.5 text-xs text-zinc-400">
+                      {inq.customer_name} • {inq.customer_email}
+                      {inq.customer_phone ? ` • ${inq.customer_phone}` : ""} •{" "}
+                      {formatDate(inq.created_at)}
+                    </p>
+                  </div>
+                  <select
+                    value={inq.status}
+                    onChange={(e) =>
+                      void handleInquiryStatus(
+                        inq.id,
+                        e.target.value as "new" | "replied" | "resolved"
+                      )
+                    }
+                    className="rounded-lg border border-white/10 bg-zinc-950 px-3 py-1.5 text-xs font-medium text-white focus:border-amber-500 focus:outline-none"
+                  >
+                    <option value="new">Nouveau</option>
+                    <option value="replied">Répondu</option>
+                    <option value="resolved">Résolu</option>
+                  </select>
+                </div>
+                <p className="text-sm text-zinc-200 whitespace-pre-wrap">
+                  {inq.message}
+                </p>
+              </div>
+            ))
           )}
         </div>
       )}

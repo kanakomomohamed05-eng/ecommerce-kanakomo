@@ -41,6 +41,7 @@ export interface ShopProduct {
   is_active: boolean;
   rating_avg: number;
   rating_count: number;
+  views_count?: number;
   created_at: string;
   updated_at: string;
   category?: ShopCategory | null;
@@ -195,6 +196,19 @@ export interface ShopSettings {
   mobicash_enabled: boolean;
   maintenance_mode: boolean;
   updated_at: string;
+}
+
+export interface ShopInquiry {
+  id: string;
+  user_id: string | null;
+  customer_name: string;
+  customer_email: string;
+  customer_phone: string | null;
+  subject: string;
+  message: string;
+  status: "new" | "replied" | "resolved";
+  admin_reply: string | null;
+  created_at: string;
 }
 
 export interface CartItem {

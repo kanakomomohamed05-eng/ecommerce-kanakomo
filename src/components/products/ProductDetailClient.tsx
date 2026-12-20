@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ShoppingBag,
   Check,
@@ -11,6 +11,7 @@ import {
   Minus,
   Plus,
   Heart,
+  Eye,
 } from "lucide-react";
 import type { ShopProduct } from "@/types/shop";
 import { discountPercent } from "@/lib/format";
@@ -48,6 +49,10 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const [selectedImg, setSelectedImg] = useState(images[0]);
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
+
+  useEffect(() => {
+    void fetch(`/api/products/${product.id}/view`, { method: "POST" });
+  }, [product.id]);
 
   const discount = discountPercent(
     activePriceCents,
@@ -130,7 +135,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
           {product.name}
         </h1>
 
-        <div className="mt-3 flex items-center gap-4 text-sm">
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
           <div className="inline-flex items-center gap-1 text-amber-400">
             <Star className="h-4 w-4 fill-current" />
             <span className="font-semibold text-white">
@@ -140,6 +145,15 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               ({product.rating_count} avis)
             </span>
           </div>
+          {typeof product.views_count === "number" && (
+            <>
+              <span className="text-zinc-600">•</span>
+              <span className="inline-flex items-center gap-1 text-xs text-zinc-400">
+                <Eye className="h-3.5 w-3.5 text-amber-400" />
+                {product.views_count.toLocaleString("fr-FR")} vues
+              </span>
+            </>
+          )}
           <span className="text-zinc-600">•</span>
           {outOfStock ? (
             <span className="font-medium text-rose-400">Rupture de stock</span>

@@ -65,8 +65,42 @@ export function AuthForm({ mode }: AuthFormProps) {
         return;
       }
 
+      // Try instant server-side registration (auto-confirmed when service role is set)
+      const apiRes = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: fullName.trim(),
+          phone: phone.trim(),
+          city: city.trim(),
+          country: country.trim(),
+          email: email.trim().toLowerCase(),
+          password,
+        }),
+      });
+      const apiJson = await apiRes.json();
+
+      if (!apiRes.ok) {
+        setError(apiJson.error || "Impossible de créer le compte.");
+        setLoading(false);
+        return;
+      }
+
+      if (apiJson.created) {
+        const { error: loginAfterErr } = await supabase.auth.signInWithPassword({
+          email: email.trim().toLowerCase(),
+          password,
+        });
+        if (!loginAfterErr) {
+          router.push(nextUrl);
+          router.refresh();
+          return;
+        }
+      }
+
+      // Fallback to standard client signup when service role isn't configured
       const { data, error: signUpError } = await supabase.auth.signUp({
-        email: email.trim(),
+        email: email.trim().toLowerCase(),
         password,
         options: {
           data: {
@@ -225,9 +259,19 @@ export function AuthForm({ mode }: AuthFormProps) {
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-400">
-            Mot de passe *
-          </label>
+          <div className="mb-1.5 flex items-center justify-between">
+            <label className="block text-xs font-medium uppercase tracking-wider text-zinc-400">
+              Mot de passe *
+            </label>
+            {mode === "login" && (
+              <Link
+                href="/forgot-password"
+                className="text-xs text-amber-400 hover:text-amber-300"
+              >
+                Mot de passe oublié ?
+              </Link>
+            )}
+          </div>
           <div className="relative">
             <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
             <input

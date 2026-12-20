@@ -122,6 +122,11 @@ export function Footer() {
                   Créer un compte
                 </Link>
               </li>
+              <li>
+                <Link href="/contact" className="hover:text-white">
+                  Contacter Mohamed Kanakomo
+                </Link>
+              </li>
             </ul>
           </div>
         </div>

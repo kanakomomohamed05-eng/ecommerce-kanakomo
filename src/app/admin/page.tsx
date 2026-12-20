@@ -12,6 +12,7 @@ import type {
   ShopAd,
   ShopCategory,
   ShopCoupon,
+  ShopInquiry,
   ShopOrder,
   ShopProduct,
   ShopSettings,
@@ -65,6 +66,7 @@ export default async function AdminPage() {
     { data: adsData },
     { data: settingsData },
     { count: pushSubCount },
+    { data: inquiriesData },
   ] = await Promise.all([
     supabase
       .from("shop_products")
@@ -94,6 +96,10 @@ export default async function AdminPage() {
     supabase
       .from("shop_push_subscriptions")
       .select("id", { count: "exact", head: true }),
+    supabase
+      .from("shop_inquiries")
+      .select("*")
+      .order("created_at", { ascending: false }),
   ]);
 
   let usersSummary: AdminUserSummary[] = [];
@@ -130,6 +136,7 @@ export default async function AdminPage() {
       initialAds={(adsData ?? []) as ShopAd[]}
       initialSettings={(settingsData as ShopSettings | null) ?? null}
       pushSubscriberCount={pushSubCount ?? 0}
+      initialInquiries={(inquiriesData ?? []) as ShopInquiry[]}
       initialUsers={usersSummary}
       isSuperAdmin={user.email?.toLowerCase() === SUPER_ADMIN_EMAIL}
     />
