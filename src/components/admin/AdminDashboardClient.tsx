@@ -143,7 +143,10 @@ export function AdminDashboardClient({
   const [adCtaLabel, setAdCtaLabel] = useState("Découvrir");
   const [adCtaHref, setAdCtaHref] = useState("/products");
   const [adPlacement, setAdPlacement] = useState<"top_bar" | "home_banner" | "catalog_banner">("home_banner");
+  const [adMediaType, setAdMediaType] = useState<"image" | "video">("image");
   const [adImageUrl, setAdImageUrl] = useState("");
+  const [adVideoUrl, setAdVideoUrl] = useState("");
+  const [adUploadingVideo, setAdUploadingVideo] = useState(false);
   const [adSaving, setAdSaving] = useState(false);
 
   // User/Admin creation form
@@ -607,6 +610,33 @@ export function AdminDashboardClient({
     }
   };
 
+  const handleUploadAdVideo = async (file: File) => {
+    if (file.size > 50 * 1024 * 1024) {
+      alert("La vidéo ne doit pas dépasser 50 Mo.");
+      return;
+    }
+    setAdUploadingVideo(true);
+    try {
+      const supabase = createClient();
+      const ext = file.name.split(".").pop()?.toLowerCase() || "mp4";
+      const path = `ads/video-${Date.now()}.${ext}`;
+      const { error } = await supabase.storage
+        .from("shop-ads-media")
+        .upload(path, file, { upsert: true });
+      if (!error) {
+        const { data } = supabase.storage
+          .from("shop-ads-media")
+          .getPublicUrl(path);
+        setAdVideoUrl(data.publicUrl);
+        setAdMediaType("video");
+      } else {
+        alert(`Erreur upload vidéo : ${error.message}`);
+      }
+    } finally {
+      setAdUploadingVideo(false);
+    }
+  };
+
   const handleCreateAd = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!adTitle.trim() || !adSubtitle.trim()) return;
@@ -617,11 +647,15 @@ export function AdminDashboardClient({
       .insert({
         title: adTitle.trim(),
         subtitle: adSubtitle.trim(),
-        badge_text: adBadge.trim() || "PUBLICITÉ",
+        badge_text:
+          adBadge.trim() ||
+          (adMediaType === "video" ? "PUBLICITÉ VIDÉO" : "PUBLICITÉ"),
         cta_label: adCtaLabel.trim() || "Découvrir",
         cta_href: adCtaHref.trim() || "/products",
         placement: adPlacement,
+        media_type: adMediaType,
         image_url: adImageUrl.trim() || null,
+        video_url: adMediaType === "video" ? adVideoUrl.trim() || null : null,
         is_active: true,
         sort_order: ads.length + 1,
       })
@@ -633,6 +667,7 @@ export function AdminDashboardClient({
       setAdTitle("");
       setAdSubtitle("");
       setAdImageUrl("");
+      setAdVideoUrl("");
       router.refresh();
     }
     setAdSaving(false);
@@ -1307,16 +1342,78 @@ export function AdminDashboardClient({
               </div>
               <div>
                 <label className="mb-1 block text-xs text-zinc-400">
-                  URL Image (optionnel)
+                  Format média de la publicité
                 </label>
-                <input
-                  type="url"
-                  value={adImageUrl}
-                  onChange={(e) => setAdImageUrl(e.target.value)}
-                  placeholder="https://..."
-                  className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2 text-sm text-white focus:border-orange-500 focus:outline-none"
-                />
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setAdMediaType("image")}
+                    className={`rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer ${
+                      adMediaType === "image"
+                        ? "border-amber-500 bg-amber-500/15 text-amber-300"
+                        : "border-white/10 bg-zinc-950 text-zinc-400"
+                    }`}
+                  >
+                    🖼️ Publicité Image
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAdMediaType("video")}
+                    className={`rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer ${
+                      adMediaType === "video"
+                        ? "border-amber-500 bg-amber-500/15 text-amber-300"
+                        : "border-white/10 bg-zinc-950 text-zinc-400"
+                    }`}
+                  >
+                    🎬 Publicité Vidéo
+                  </button>
+                </div>
               </div>
+
+              {adMediaType === "video" ? (
+                <div className="space-y-2.5 rounded-xl border border-amber-500/25 bg-zinc-950/70 p-3">
+                  <label className="block text-xs font-medium text-amber-300">
+                    Uploader une vidéo (MP4 / WebM / MOV, max 50 Mo)
+                  </label>
+                  <input
+                    type="file"
+                    accept="video/mp4,video/webm,video/quicktime"
+                    disabled={adUploadingVideo}
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) void handleUploadAdVideo(f);
+                      e.target.value = "";
+                    }}
+                    className="w-full text-xs text-zinc-300"
+                  />
+                  {adUploadingVideo && (
+                    <p className="flex items-center gap-1.5 text-xs text-amber-300">
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      Envoi de la vidéo vers Supabase Storage...
+                    </p>
+                  )}
+                  <input
+                    type="url"
+                    value={adVideoUrl}
+                    onChange={(e) => setAdVideoUrl(e.target.value)}
+                    placeholder="Ou collez une URL vidéo MP4 / YouTube (https://...)"
+                    className="w-full rounded-lg border border-white/10 bg-zinc-900 px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none"
+                  />
+                </div>
+              ) : (
+                <div>
+                  <label className="mb-1 block text-xs text-zinc-400">
+                    URL Image (optionnel)
+                  </label>
+                  <input
+                    type="url"
+                    value={adImageUrl}
+                    onChange={(e) => setAdImageUrl(e.target.value)}
+                    placeholder="https://..."
+                    className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2 text-sm text-white focus:border-orange-500 focus:outline-none"
+                  />
+                </div>
+              )}
               <button
                 type="submit"
                 disabled={adSaving}
@@ -1407,6 +1504,11 @@ export function AdminDashboardClient({
                     <span className="rounded bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-300">
                       {ad.placement}
                     </span>
+                    {ad.media_type === "video" && (
+                      <span className="rounded bg-rose-500/20 px-2 py-0.5 text-[10px] font-bold uppercase text-rose-300">
+                        🎬 VIDÉO
+                      </span>
+                    )}
                     <span className="text-xs text-zinc-500">{ad.badge_text}</span>
                   </div>
                   <p className="mt-1 font-semibold text-white">{ad.title}</p>

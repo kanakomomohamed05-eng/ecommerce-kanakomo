@@ -134,6 +134,8 @@ export interface ShopAd {
   cta_label: string;
   cta_href: string;
   image_url: string | null;
+  media_type?: "image" | "video";
+  video_url?: string | null;
   placement: "top_bar" | "home_banner" | "catalog_banner";
   is_active: boolean;
   sort_order: number;
