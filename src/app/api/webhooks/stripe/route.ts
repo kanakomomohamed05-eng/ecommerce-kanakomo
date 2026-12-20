@@ -4,6 +4,8 @@ import { getStripe } from "@/lib/stripe";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { sendOrderConfirmationEmail } from "@/lib/email";
 import { syncOrderToFactureApp } from "@/lib/invoice-sync";
+import { dispatchNotification } from "@/lib/notifications";
+import { formatPrice } from "@/lib/format";
 
 export async function POST(request: Request) {
   const stripe = getStripe();
@@ -84,8 +86,12 @@ export async function POST(request: Request) {
         }
       }
 
-      // Send order confirmation email (Resend) & auto-create invoice on facture-kanakomo-boutique.com
+      // Send order confirmation email (Resend), sync invoice & dispatch notifications
       if (paidOrder) {
+        const formattedTotal = formatPrice(
+          paidOrder.total_cents,
+          paidOrder.currency || "EUR"
+        );
         await Promise.all([
           sendOrderConfirmationEmail({
             to: paidOrder.customer_email,
@@ -95,6 +101,31 @@ export async function POST(request: Request) {
             currency: paidOrder.currency,
           }),
           syncOrderToFactureApp(paidOrder.id),
+          dispatchNotification(
+            {
+              audience: "admin",
+              kind: "order",
+              title: `Commande payée ${paidOrder.order_number}`,
+              body: `${paidOrder.customer_name} a réglé ${formattedTotal} par carte bancaire.`,
+              url: "/admin",
+            },
+            true
+          ),
+          ...(paidOrder.user_id
+            ? [
+                dispatchNotification(
+                  {
+                    audience: "user",
+                    userId: paidOrder.user_id,
+                    kind: "order",
+                    title: `Paiement validé — ${paidOrder.order_number}`,
+                    body: `Merci ${paidOrder.customer_name} ! Votre commande de ${formattedTotal} est en cours de préparation.`,
+                    url: "/account",
+                  },
+                  true
+                ),
+              ]
+            : []),
         ]);
       }
 

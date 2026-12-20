@@ -26,6 +26,10 @@ import {
   Download,
   MessageCircle,
   Inbox,
+  BarChart3,
+  Eye,
+  TrendingUp,
+  Banknote,
 } from "lucide-react";
 import Link from "next/link";
 import type { AdminUserSummary } from "@/lib/admin";
@@ -64,6 +68,7 @@ interface AdminDashboardClientProps {
 }
 
 type Tab =
+  | "stats"
   | "products"
   | "orders"
   | "inquiries"
@@ -154,6 +159,7 @@ export function AdminDashboardClient({
       orange_money_enabled: true,
       wave_enabled: true,
       mobicash_enabled: true,
+      cod_enabled: true,
       maintenance_mode: false,
       updated_at: new Date().toISOString(),
     }
@@ -246,13 +252,85 @@ export function AdminDashboardClient({
   const [catDesc, setCatDesc] = useState("");
   const [catSaving, setCatSaving] = useState(false);
 
-  // KPIs
+  // KPIs & Analytics
   const paidRevenueCents = orders
     .filter((o) =>
       ["paid", "processing", "shipped", "delivered"].includes(o.status)
     )
     .reduce((sum, o) => sum + o.total_cents, 0);
-  const lowStockCount = products.filter((p) => p.stock <= 5).length;
+  const lowStockProducts = products.filter((p) => p.stock <= 5);
+  const lowStockCount = lowStockProducts.length;
+  const totalCatalogViews = products.reduce(
+    (sum, p) => sum + (p.views_count || 0),
+    0
+  );
+  const topViewedProducts = [...products]
+    .sort((a, b) => (b.views_count || 0) - (a.views_count || 0))
+    .slice(0, 5);
+
+  const last7Days = Array.from({ length: 7 }, (_, idx) => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - (6 - idx));
+    const key = d.toISOString().slice(0, 10);
+    const label = d.toLocaleDateString("fr-FR", {
+      weekday: "short",
+      day: "numeric",
+    });
+    const dayOrders = orders.filter(
+      (o) => (o.created_at || "").slice(0, 10) === key
+    );
+    const revenueCents = dayOrders
+      .filter((o) => o.status !== "cancelled")
+      .reduce((sum, o) => sum + o.total_cents, 0);
+    return { key, label, count: dayOrders.length, revenueCents };
+  });
+  const maxDayOrders = Math.max(1, ...last7Days.map((d) => d.count));
+
+  const handleExportOrdersCsv = () => {
+    const headers = [
+      "Numero",
+      "Date",
+      "Client",
+      "Email",
+      "Telephone",
+      "Statut",
+      "Paiement",
+      "Montant",
+      "Devise",
+      "Suivi",
+    ];
+    const escapeCell = (val: string | number | null | undefined) =>
+      `"${String(val ?? "").replace(/"/g, '""')}"`;
+
+    const rows = orders.map((o) => [
+      o.order_number,
+      new Date(o.created_at).toLocaleString("fr-FR"),
+      o.customer_name,
+      o.customer_email,
+      o.customer_phone || "",
+      ORDER_STATUS_META[o.status]?.label || o.status,
+      o.payment_channel || o.payment_provider || "STRIPE",
+      o.currency === "XOF"
+        ? o.total_cents
+        : (o.total_cents / 100).toFixed(2),
+      o.currency || "EUR",
+      o.tracking_number
+        ? `${o.tracking_carrier || ""} ${o.tracking_number}`.trim()
+        : "",
+    ]);
+
+    const csv =
+      "\uFEFF" +
+      [headers, ...rows].map((r) => r.map(escapeCell).join(";")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `commandes-kanakomo-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const openCreateModal = () => {
     setForm({
@@ -477,9 +555,21 @@ export function AdminDashboardClient({
       .eq("id", orderId);
 
     if (!error) {
+      const targetOrder = orders.find((o) => o.id === orderId);
       setOrders((prev) =>
         prev.map((o) => (o.id === orderId ? { ...o, status } : o))
       );
+      if (targetOrder?.user_id) {
+        const label = ORDER_STATUS_META[status]?.label || status;
+        void supabase.from("shop_notifications").insert({
+          audience: "user",
+          user_id: targetOrder.user_id,
+          kind: "order",
+          title: `Commande ${targetOrder.order_number} : ${label}`,
+          body: `Le statut de votre commande a été mis à jour par Mohamed Kanakomo (${label}).`,
+          url: "/account",
+        });
+      }
       router.refresh();
     }
   };
@@ -770,6 +860,7 @@ export function AdminDashboardClient({
       orange_money_enabled: settings.orange_money_enabled,
       wave_enabled: settings.wave_enabled,
       mobicash_enabled: settings.mobicash_enabled,
+      cod_enabled: settings.cod_enabled ?? true,
       maintenance_mode: settings.maintenance_mode,
       updated_at: new Date().toISOString(),
     });
@@ -889,6 +980,7 @@ export function AdminDashboardClient({
       {/* Tabs */}
       <div className="mt-8 flex gap-2 overflow-x-auto border-b border-white/10 pb-3">
         {[
+          { id: "stats" as Tab, label: "Statistiques & Stocks", icon: BarChart3 },
           { id: "products" as Tab, label: `Produits (${products.length})`, icon: Package },
           { id: "orders" as Tab, label: `Commandes (${orders.length})`, icon: ShoppingCart },
           { id: "inquiries" as Tab, label: `Demandes (${inquiries.length})`, icon: Inbox },
@@ -915,6 +1007,162 @@ export function AdminDashboardClient({
           );
         })}
       </div>
+
+      {/* Stats & Low Stock Tab */}
+      {tab === "stats" && (
+        <div className="mt-6 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/20 bg-amber-500/5 p-5">
+            <div>
+              <h2 className="text-lg font-bold text-white flex items-center gap-2">
+                <TrendingUp className="h-5 w-5 text-amber-400" />
+                Performances & Export comptable
+              </h2>
+              <p className="mt-1 text-xs text-zinc-400">
+                Vues totales du catalogue :{" "}
+                <strong className="text-white">
+                  {totalCatalogViews.toLocaleString("fr-FR")}
+                </strong>{" "}
+                • Abonnés Push actifs :{" "}
+                <strong className="text-emerald-400">
+                  {pushSubscriberCount}
+                </strong>
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleExportOrdersCsv}
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400 cursor-pointer"
+            >
+              <Download className="h-4 w-4" />
+              Exporter les commandes (CSV)
+            </button>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            {/* 7-day activity chart */}
+            <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-5">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-white">
+                  Commandes des 7 derniers jours
+                </h3>
+                <span className="text-xs text-zinc-500">Temps réel</span>
+              </div>
+              <div className="mt-6 grid grid-cols-7 gap-2 items-end h-44">
+                {last7Days.map((day) => {
+                  const pct = Math.max(
+                    8,
+                    Math.round((day.count / maxDayOrders) * 100)
+                  );
+                  return (
+                    <div
+                      key={day.key}
+                      className="flex flex-col items-center gap-2 h-full justify-end"
+                    >
+                      <span className="text-[11px] font-semibold text-amber-300">
+                        {day.count}
+                      </span>
+                      <div className="w-full max-w-[36px] rounded-t-lg bg-zinc-800 overflow-hidden flex items-end h-28">
+                        <div
+                          className="w-full rounded-t-lg bg-gradient-to-t from-orange-600 to-amber-400 transition-all"
+                          style={{ height: `${pct}%` }}
+                        />
+                      </div>
+                      <span className="text-[10px] text-zinc-400 text-center leading-tight">
+                        {day.label}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Top 5 most viewed products */}
+            <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-5">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                  <Eye className="h-4 w-4 text-sky-400" />
+                  Top 5 produits les plus vus
+                </h3>
+                <span className="text-xs text-zinc-500">Intérêt clients</span>
+              </div>
+              <div className="mt-4 space-y-3">
+                {topViewedProducts.map((p, idx) => (
+                  <div
+                    key={p.id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-white/5 bg-zinc-950/60 p-3"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-xs font-bold text-amber-300">
+                        {idx + 1}
+                      </span>
+                      <img
+                        src={p.image_url}
+                        alt={p.name}
+                        className="h-9 w-9 shrink-0 rounded-lg object-cover border border-white/10"
+                      />
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-semibold text-white">
+                          {p.name}
+                        </p>
+                        <p className="text-[11px] text-zinc-500">
+                          {formatPrice(p.price_cents)} • Stock : {p.stock}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-sky-500/10 px-2.5 py-1 text-xs font-semibold text-sky-300">
+                      {(p.views_count || 0).toLocaleString("fr-FR")} vues
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Low stock alerts panel */}
+          <div className="rounded-2xl border border-amber-500/25 bg-zinc-900/60 p-5">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4 text-amber-400" />
+                Alertes de stock faible (≤ 5 unités)
+              </h3>
+              <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold text-amber-300">
+                {lowStockProducts.length} produit(s)
+              </span>
+            </div>
+
+            {lowStockProducts.length === 0 ? (
+              <p className="mt-4 text-xs text-emerald-400">
+                Tous vos produits disposent d&apos;un stock confortable (&gt; 5 unités).
+              </p>
+            ) : (
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {lowStockProducts.map((p) => (
+                  <div
+                    key={p.id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-amber-500/20 bg-zinc-950/70 p-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-semibold text-white">
+                        {p.name}
+                      </p>
+                      <p className="text-[11px] text-amber-400">
+                        Reste {p.stock} unité(s)
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(p)}
+                      className="shrink-0 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-amber-400 cursor-pointer"
+                    >
+                      Réapprovisionner
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Products Tab */}
       {tab === "products" && (
@@ -2055,6 +2303,23 @@ export function AdminDashboardClient({
                   className="h-4 w-4 accent-emerald-500"
                 />
                 Mobicash / Moov Money (API CinetPay)
+              </label>
+              <label className="flex items-center gap-2.5 cursor-pointer sm:col-span-2">
+                <input
+                  type="checkbox"
+                  checked={settings.cod_enabled ?? true}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      cod_enabled: e.target.checked,
+                    })
+                  }
+                  className="h-4 w-4 accent-emerald-500"
+                />
+                <span className="inline-flex items-center gap-1.5">
+                  <Banknote className="h-4 w-4 text-emerald-400" />
+                  Paiement à la livraison (Cash on Delivery)
+                </span>
               </label>
             </div>
           </div>

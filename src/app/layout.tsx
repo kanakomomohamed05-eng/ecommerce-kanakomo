@@ -19,10 +19,36 @@ export const viewport: Viewport = {
   themeColor: "#09090b",
 };
 
+const SITE_URL =
+  process.env.NEXT_PUBLIC_APP_URL ||
+  "https://www.luxebeaute-diverscosmetique-kanakomo.com";
+
 export const metadata: Metadata = {
-  title: "Kanakomo Beauté — Cosmétiques, Pommades & Produits Divers",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Kanakomo Beauté — Cosmétiques, Pommades & Produits Divers",
+    template: "%s | Kanakomo Beauté",
+  },
   description:
-    "Pommades au beurre de karité pur, soins visage & cheveux, parfums orientaux, savons noirs et produits divers. Paiement sécurisé par carte bancaire et carte prépayée.",
+    "Pommades au beurre de karité pur, soins visage & cheveux, parfums orientaux, savons noirs et produits divers. Paiement à la livraison, carte bancaire, Orange Money, Wave & Mobicash.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    url: SITE_URL,
+    siteName: "Kanakomo Beauté",
+    title: "Kanakomo Beauté — Cosmétiques, Pommades & Produits Divers",
+    description:
+      "Cosmétiques naturels, pommades au beurre de karité, parfums orientaux et produits divers. Livraison rapide & Paiement à la livraison, Carte bancaire, Orange Money, Wave.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Kanakomo Beauté — Cosmétiques, Pommades & Produits Divers",
+    description:
+      "Pommades au beurre de karité pur, soins visage & cheveux, parfums orientaux & produits divers.",
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",

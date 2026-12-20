@@ -95,6 +95,8 @@ export interface ShopOrder {
   tracking_carrier: string | null;
   tracking_number: string | null;
   external_invoice_id?: string | null;
+  payment_provider?: string | null;
+  payment_channel?: string | null;
   stripe_checkout_session_id: string | null;
   stripe_payment_intent_id: string | null;
   created_at: string;
@@ -194,6 +196,7 @@ export interface ShopSettings {
   orange_money_enabled: boolean;
   wave_enabled: boolean;
   mobicash_enabled: boolean;
+  cod_enabled?: boolean;
   maintenance_mode: boolean;
   updated_at: string;
 }
@@ -208,6 +211,17 @@ export interface ShopInquiry {
   message: string;
   status: "new" | "replied" | "resolved";
   admin_reply: string | null;
+  created_at: string;
+}
+
+export interface ShopNotification {
+  id: string;
+  audience: "user" | "admin" | "all";
+  user_id: string | null;
+  kind: string;
+  title: string;
+  body: string;
+  url: string;
   created_at: string;
 }
 

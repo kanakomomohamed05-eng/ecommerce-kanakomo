@@ -12,6 +12,7 @@ import {
   Tag,
   X,
   Smartphone,
+  Banknote,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useCurrency } from "@/context/CurrencyContext";
@@ -28,7 +29,12 @@ interface CheckoutClientProps {
   } | null;
 }
 
-type PaymentChoice = "STRIPE_CARD" | "ORANGE_MONEY" | "WAVE" | "MOBICASH";
+type PaymentChoice =
+  | "CASH_ON_DELIVERY"
+  | "STRIPE_CARD"
+  | "ORANGE_MONEY"
+  | "WAVE"
+  | "MOBICASH";
 
 export function CheckoutClient({
   stripeConfigured,
@@ -39,7 +45,7 @@ export function CheckoutClient({
   const { currency, setCurrency, formatEur } = useCurrency();
 
   const [paymentChoice, setPaymentChoice] =
-    useState<PaymentChoice>("STRIPE_CARD");
+    useState<PaymentChoice>("CASH_ON_DELIVERY");
   const [customerName, setCustomerName] = useState(user?.name || "");
   const [customerEmail, setCustomerEmail] = useState(user?.email || "");
   const [customerPhone, setCustomerPhone] = useState(user?.phone || "");
@@ -122,10 +128,16 @@ export function CheckoutClient({
     setError(null);
 
     try {
-      const isMobileMoney = paymentChoice !== "STRIPE_CARD";
-      const endpoint = isMobileMoney
-        ? "/api/checkout/mobile-money"
-        : "/api/checkout";
+      const isCod = paymentChoice === "CASH_ON_DELIVERY";
+      const isMobileMoney =
+        paymentChoice === "ORANGE_MONEY" ||
+        paymentChoice === "WAVE" ||
+        paymentChoice === "MOBICASH";
+      const endpoint = isCod
+        ? "/api/checkout/cod"
+        : isMobileMoney
+          ? "/api/checkout/mobile-money"
+          : "/api/checkout";
 
       const res = await fetch(endpoint, {
         method: "POST",
@@ -360,9 +372,15 @@ export function CheckoutClient({
             <h2 className="text-base font-semibold text-white">
               Moyen de paiement
             </h2>
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {(
                 [
+                  {
+                    id: "CASH_ON_DELIVERY",
+                    label: "Paiement à la livraison",
+                    sub: "Cash au livreur (sans carte)",
+                    accent: "border-emerald-500 bg-emerald-500/15 text-emerald-300",
+                  },
                   {
                     id: "STRIPE_CARD",
                     label: "Carte / Prépayée",
@@ -385,7 +403,7 @@ export function CheckoutClient({
                     id: "MOBICASH",
                     label: "Mobicash",
                     sub: "Moov Money FCFA",
-                    accent: "border-emerald-500 bg-emerald-500/15 text-emerald-300",
+                    accent: "border-teal-500 bg-teal-500/15 text-teal-300",
                   },
                 ] as Array<{
                   id: PaymentChoice;
@@ -399,7 +417,13 @@ export function CheckoutClient({
                   type="button"
                   onClick={() => {
                     setPaymentChoice(m.id);
-                    if (m.id !== "STRIPE_CARD") setCurrency("XOF");
+                    if (
+                      m.id === "ORANGE_MONEY" ||
+                      m.id === "WAVE" ||
+                      m.id === "MOBICASH"
+                    ) {
+                      setCurrency("XOF");
+                    }
                   }}
                   className={`flex flex-col items-start rounded-xl border p-3 text-left transition cursor-pointer ${
                     paymentChoice === m.id
@@ -413,18 +437,22 @@ export function CheckoutClient({
               ))}
             </div>
 
-            {paymentChoice !== "STRIPE_CARD" && !mobileMoneyConfigured && (
-              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200 break-words">
-                Pour activer <strong>Orange Money, Wave & Mobicash</strong> avec une seule API, ajoutez{" "}
-                <code className="rounded bg-black/40 px-1">CINETPAY_API_KEY</code> et{" "}
-                <code className="rounded bg-black/40 px-1">CINETPAY_SITE_ID</code> dans vos variables d&apos;environnement Vercel / <code>.env.local</code>.
-              </div>
-            )}
+            {(paymentChoice === "ORANGE_MONEY" ||
+              paymentChoice === "WAVE" ||
+              paymentChoice === "MOBICASH") &&
+              !mobileMoneyConfigured && (
+                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200 break-words">
+                  Pour activer <strong>Orange Money, Wave & Mobicash</strong> avec une seule API, ajoutez{" "}
+                  <code className="rounded bg-black/40 px-1">CINETPAY_API_KEY</code> et{" "}
+                  <code className="rounded bg-black/40 px-1">CINETPAY_SITE_ID</code> dans vos variables d&apos;environnement Vercel / <code>.env.local</code>.
+                </div>
+              )}
 
-            {paymentChoice === "STRIPE_CARD" && (
+            {(paymentChoice === "STRIPE_CARD" ||
+              paymentChoice === "CASH_ON_DELIVERY") && (
               <div className="pt-2 border-t border-white/10 space-y-2.5">
                 <p className="text-xs text-zinc-400">
-                  Devise de règlement par carte bancaire ou prépayée :
+                  Devise de règlement :
                 </p>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-2.5">
                   {(
@@ -457,12 +485,20 @@ export function CheckoutClient({
             disabled={
               loading ||
               (paymentChoice === "STRIPE_CARD" && !stripeConfigured) ||
-              (paymentChoice !== "STRIPE_CARD" && !mobileMoneyConfigured)
+              ((paymentChoice === "ORANGE_MONEY" ||
+                paymentChoice === "WAVE" ||
+                paymentChoice === "MOBICASH") &&
+                !mobileMoneyConfigured)
             }
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-4 text-sm font-semibold text-white shadow-lg shadow-orange-500/25 transition hover:brightness-110 disabled:opacity-50 cursor-pointer"
           >
             {loading ? (
               <Loader2 className="h-5 w-5 animate-spin" />
+            ) : paymentChoice === "CASH_ON_DELIVERY" ? (
+              <>
+                <Banknote className="h-5 w-5" />
+                Confirmer ({formatEur(finalTotalCents)} à la livraison)
+              </>
             ) : paymentChoice === "STRIPE_CARD" ? (
               <>
                 <CreditCard className="h-5 w-5" />

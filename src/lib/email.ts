@@ -48,7 +48,9 @@ export async function sendOrderConfirmationEmail(params: {
   totalCents: number;
   currency?: string;
 }) {
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  const appUrl =
+    process.env.NEXT_PUBLIC_APP_URL ||
+    "https://www.luxebeaute-diverscosmetique-kanakomo.com";
   return sendResendEmail({
     to: params.to,
     subject: `Confirmation de votre commande ${params.orderNumber} — Kanakomo Beauté`,
@@ -74,7 +76,9 @@ export async function sendShippingNotificationEmail(params: {
   carrier: string;
   trackingNumber: string;
 }) {
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  const appUrl =
+    process.env.NEXT_PUBLIC_APP_URL ||
+    "https://www.luxebeaute-diverscosmetique-kanakomo.com";
   return sendResendEmail({
     to: params.to,
     subject: `Votre commande ${params.orderNumber} est expédiée — Kanakomo Beauté`,

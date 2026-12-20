@@ -12,17 +12,24 @@ export const metadata = {
 };
 
 interface SuccessPageProps {
-  searchParams: Promise<{ session_id?: string }>;
+  searchParams: Promise<{
+    session_id?: string;
+    order?: string;
+    provider?: string;
+    amount?: string;
+    currency?: string;
+  }>;
 }
 
 export default async function CheckoutSuccessPage({
   searchParams,
 }: SuccessPageProps) {
-  const { session_id } = await searchParams;
-  let orderNumber: string | null = null;
-  let amountTotal: number | null = null;
-  let currencyCode = "EUR";
+  const { session_id, order, provider, amount, currency } = await searchParams;
+  let orderNumber: string | null = order ?? null;
+  let amountTotal: number | null = amount ? Number(amount) : null;
+  let currencyCode = (currency || "XOF").toUpperCase();
   let customerEmail: string | null = null;
+  const isCod = provider === "cod";
 
   if (session_id) {
     const stripe = getStripe();
@@ -137,8 +144,9 @@ export default async function CheckoutSuccessPage({
         Merci pour votre commande !
       </h1>
       <p className="mt-3 text-sm text-zinc-400">
-        Votre paiement a été validé avec succès. Notre équipe prépare votre
-        colis pour une expédition express.
+        {isCod
+          ? "Votre commande en Paiement à la livraison (Cash) est enregistrée ! Mohamed Kanakomo va confirmer votre livraison très rapidement."
+          : "Votre paiement a été validé avec succès. Notre équipe prépare votre colis pour une expédition express."}
       </p>
 
       {(orderNumber || amountTotal) && (
@@ -159,7 +167,9 @@ export default async function CheckoutSuccessPage({
           )}
           {amountTotal !== null && (
             <div className="flex justify-between border-t border-white/10 pt-3 font-bold">
-              <span className="text-zinc-300">Montant payé</span>
+              <span className="text-zinc-300">
+                {isCod ? "Montant à régler à la livraison" : "Montant payé"}
+              </span>
               <span className="text-emerald-400">
                 {formatPrice(amountTotal, currencyCode)}
               </span>

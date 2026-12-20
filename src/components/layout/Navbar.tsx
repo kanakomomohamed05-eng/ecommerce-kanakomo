@@ -17,6 +17,7 @@ import {
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useCurrency } from "@/context/CurrencyContext";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import type { SupportedCurrency } from "@/types/shop";
 
 interface NavbarProps {
@@ -105,6 +106,8 @@ export function Navbar({ userEmail, isAdmin }: NavbarProps) {
           >
             <Search className="h-4 w-4" />
           </button>
+
+          <NotificationBell />
 
           <Link
             href="/chat"
