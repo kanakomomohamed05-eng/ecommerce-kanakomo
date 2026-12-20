@@ -27,14 +27,30 @@ export async function createClient() {
   );
 }
 
+function isRealServiceKey(key: string): boolean {
+  if (key.startsWith("sb_secret_")) return true;
+  const parts = key.split(".");
+  if (parts.length === 3) {
+    try {
+      const payload = JSON.parse(
+        Buffer.from(parts[1], "base64url").toString("utf8")
+      );
+      return payload?.role === "service_role";
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
 /**
  * Server-only admin client using SUPABASE_SERVICE_ROLE_KEY.
- * Returns null if SUPABASE_SERVICE_ROLE_KEY is not configured.
+ * Returns null if SUPABASE_SERVICE_ROLE_KEY is missing or is mistakenly an anon key.
  */
 export function createServiceRoleClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceKey) return null;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!url || !serviceKey || !isRealServiceKey(serviceKey)) return null;
 
   return createSupabaseAdmin(url, serviceKey, {
     auth: {
