@@ -62,6 +62,16 @@ export function Footer() {
               cosmétiques visage & cheveux, parfums raffinés et articles divers
               de bien-être au quotidien.
             </p>
+            <p className="mt-3 text-xs text-zinc-400">
+              Tél / WhatsApp :{" "}
+              <a href="tel:+22364272918" className="text-amber-400 hover:underline">
+                +223 64 27 29 18
+              </a>{" "}
+              /{" "}
+              <a href="tel:+22370553766" className="text-amber-400 hover:underline">
+                +223 70 55 37 66
+              </a>
+            </p>
           </div>
 
           <div>

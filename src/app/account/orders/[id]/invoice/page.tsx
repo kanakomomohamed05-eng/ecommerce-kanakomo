@@ -69,6 +69,8 @@ export default async function OrderInvoicePage({
               Cosmétiques, Pommades Naturelles & Produits Divers
               <br />
               Contact : kanakomomohamed05@gmail.com
+              <br />
+              Tél / WhatsApp : +223 64 27 29 18 / +223 70 55 37 66
             </p>
           </div>
 

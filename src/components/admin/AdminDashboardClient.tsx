@@ -151,7 +151,7 @@ export function AdminDashboardClient({
       store_tagline: "Cosmétiques Naturels, Pommades & Produits Divers",
       owner_name: "Mohamed Kanakomo",
       contact_email: "kanakomomohamed05@gmail.com",
-      whatsapp_number: "+223 72 07 72 47",
+      whatsapp_number: "+223 64 27 29 18 / +223 70 55 37 66",
       default_currency: "XOF",
       free_shipping_threshold_cents: 5000,
       standard_shipping_cents: 490,

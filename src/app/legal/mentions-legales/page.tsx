@@ -19,6 +19,8 @@ export default function MentionsLegalesPage() {
             Boutique en ligne de cosmétiques, pommades naturelles et produits divers
             <br />
             Email : kanakomomohamed05@gmail.com
+            <br />
+            Téléphone / WhatsApp : +223 64 27 29 18 / +223 70 55 37 66
           </p>
         </section>
 
@@ -37,7 +39,7 @@ export default function MentionsLegalesPage() {
           </h2>
           <p className="mt-2">
             Tous les éléments graphiques, textes et logos présents sur le site
-            VoltTech sont protégés par le droit de la propriété intellectuelle.
+            Kanakomo Beauté sont protégés par le droit de la propriété intellectuelle.
           </p>
         </section>
       </div>

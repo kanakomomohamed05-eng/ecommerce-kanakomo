@@ -51,9 +51,22 @@ export default async function ContactPage() {
               <Mail className="h-4 w-4 text-amber-400 shrink-0" />
               <span className="break-all">kanakomomohamed05@gmail.com</span>
             </div>
-            <div className="flex items-center gap-3">
-              <Phone className="h-4 w-4 text-amber-400 shrink-0" />
-              <span>+223 72 07 72 47 (WhatsApp)</span>
+            <div className="flex items-start gap-3">
+              <Phone className="mt-0.5 h-4 w-4 text-amber-400 shrink-0" />
+              <div className="flex flex-col gap-1">
+                <a
+                  href="tel:+22364272918"
+                  className="hover:text-amber-300 transition"
+                >
+                  +223 64 27 29 18 (WhatsApp / Appel)
+                </a>
+                <a
+                  href="tel:+22370553766"
+                  className="hover:text-amber-300 transition"
+                >
+                  +223 70 55 37 66 (WhatsApp / Appel)
+                </a>
+              </div>
             </div>
           </div>
         </div>
