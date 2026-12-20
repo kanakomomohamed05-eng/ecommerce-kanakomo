@@ -3,6 +3,7 @@ import { CheckCircle2, Package, ArrowRight } from "lucide-react";
 import { getStripe } from "@/lib/stripe";
 import { createClient, createServiceRoleClient } from "@/lib/supabase/server";
 import { sendOrderConfirmationEmail } from "@/lib/email";
+import { syncOrderToFactureApp } from "@/lib/invoice-sync";
 import { formatPrice } from "@/lib/format";
 import { ClearCartOnMount } from "@/components/checkout/ClearCartOnMount";
 
@@ -106,13 +107,16 @@ export default async function CheckoutSuccessPage({
               }
             }
 
-            await sendOrderConfirmationEmail({
-              to: updatedOrder.customer_email,
-              customerName: updatedOrder.customer_name,
-              orderNumber: updatedOrder.order_number,
-              totalCents: updatedOrder.total_cents,
-              currency: updatedOrder.currency,
-            });
+            await Promise.all([
+              sendOrderConfirmationEmail({
+                to: updatedOrder.customer_email,
+                customerName: updatedOrder.customer_name,
+                orderNumber: updatedOrder.order_number,
+                totalCents: updatedOrder.total_cents,
+                currency: updatedOrder.currency,
+              }),
+              syncOrderToFactureApp(updatedOrder.id),
+            ]);
           }
         }
       } catch {

@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { sendOrderConfirmationEmail } from "@/lib/email";
+import { syncOrderToFactureApp } from "@/lib/invoice-sync";
 
 export async function POST(request: Request) {
   const stripe = getStripe();
@@ -83,15 +84,18 @@ export async function POST(request: Request) {
         }
       }
 
-      // Send order confirmation email (Resend)
+      // Send order confirmation email (Resend) & auto-create invoice on facture-kanakomo-boutique.com
       if (paidOrder) {
-        await sendOrderConfirmationEmail({
-          to: paidOrder.customer_email,
-          customerName: paidOrder.customer_name,
-          orderNumber: paidOrder.order_number,
-          totalCents: paidOrder.total_cents,
-          currency: paidOrder.currency,
-        });
+        await Promise.all([
+          sendOrderConfirmationEmail({
+            to: paidOrder.customer_email,
+            customerName: paidOrder.customer_name,
+            orderNumber: paidOrder.order_number,
+            totalCents: paidOrder.total_cents,
+            currency: paidOrder.currency,
+          }),
+          syncOrderToFactureApp(paidOrder.id),
+        ]);
       }
 
       // Decrement stock for each order item (variant stock when applicable)

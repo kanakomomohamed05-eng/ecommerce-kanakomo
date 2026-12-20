@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { sendOrderConfirmationEmail } from "@/lib/email";
+import { syncOrderToFactureApp } from "@/lib/invoice-sync";
 
 export async function POST(request: Request) {
   try {
@@ -86,13 +87,16 @@ export async function POST(request: Request) {
           }
         }
 
-        await sendOrderConfirmationEmail({
-          to: paidOrder.customer_email,
-          customerName: paidOrder.customer_name,
-          orderNumber: paidOrder.order_number,
-          totalCents: paidOrder.total_cents,
-          currency: paidOrder.currency,
-        });
+        await Promise.all([
+          sendOrderConfirmationEmail({
+            to: paidOrder.customer_email,
+            customerName: paidOrder.customer_name,
+            orderNumber: paidOrder.order_number,
+            totalCents: paidOrder.total_cents,
+            currency: paidOrder.currency,
+          }),
+          syncOrderToFactureApp(paidOrder.id),
+        ]);
       }
     } else if (status === "REFUSED") {
       await serviceClient

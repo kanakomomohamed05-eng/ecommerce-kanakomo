@@ -21,6 +21,8 @@ import {
   Megaphone,
   Settings,
   Bell,
+  ExternalLink,
+  FileText,
 } from "lucide-react";
 import type { AdminUserSummary } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/client";
@@ -175,6 +177,26 @@ export function AdminDashboardClient({
     )
   );
   const [trackingSavingId, setTrackingSavingId] = useState<string | null>(null);
+  const [syncingInvoiceId, setSyncingInvoiceId] = useState<string | null>(null);
+
+  const handleSyncOrderInvoice = async (orderId: string) => {
+    setSyncingInvoiceId(orderId);
+    try {
+      const res = await fetch(`/api/admin/orders/${orderId}/sync-invoice`, {
+        method: "POST",
+      });
+      const data = await res.json();
+      if (res.ok && data.invoiceId) {
+        setOrders((prev) =>
+          prev.map((o) =>
+            o.id === orderId ? { ...o, external_invoice_id: data.invoiceId } : o
+          )
+        );
+      }
+    } finally {
+      setSyncingInvoiceId(null);
+    }
+  };
 
   // Product modal state
   const [modalOpen, setModalOpen] = useState(false);
@@ -737,13 +759,25 @@ export function AdminDashboardClient({
             Tableau de bord
           </h1>
         </div>
-        <button
-          onClick={openCreateModal}
-          className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-400 cursor-pointer"
-        >
-          <Plus className="h-4 w-4" />
-          Nouveau produit
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <a
+            href="https://facture-kanakomo-boutique.com"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/15 px-4 py-2.5 text-sm font-semibold text-amber-300 transition hover:bg-amber-500/25"
+          >
+            <FileText className="h-4 w-4" />
+            Facture Kanakomo
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+          <button
+            onClick={openCreateModal}
+            className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-400 cursor-pointer"
+          >
+            <Plus className="h-4 w-4" />
+            Nouveau produit
+          </button>
+        </div>
       </div>
 
       {/* KPIs */}
@@ -922,6 +956,7 @@ export function AdminDashboardClient({
                   <th className="px-5 py-3.5">Total</th>
                   <th className="px-5 py-3.5">Statut</th>
                   <th className="px-5 py-3.5">Suivi colis</th>
+                  <th className="px-5 py-3.5">Facture App</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
@@ -1015,6 +1050,33 @@ export function AdminDashboardClient({
                             )}
                           </button>
                         </div>
+                      </td>
+                      <td className="px-5 py-4">
+                        {order.external_invoice_id ? (
+                          <a
+                            href="https://facture-kanakomo-boutique.com"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/25"
+                          >
+                            <Check className="h-3 w-3" />
+                            Synchronisée ↗
+                          </a>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={syncingInvoiceId === order.id}
+                            onClick={() => void handleSyncOrderInvoice(order.id)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/20 disabled:opacity-50 cursor-pointer"
+                          >
+                            {syncingInvoiceId === order.id ? (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : (
+                              <FileText className="h-3 w-3" />
+                            )}
+                            Créer facture
+                          </button>
+                        )}
                       </td>
                     </tr>
                   );
