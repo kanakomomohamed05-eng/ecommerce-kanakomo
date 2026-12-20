@@ -13,9 +13,13 @@ import {
   Loader2,
   ShieldCheck,
   User as UserIcon,
+  CircleDot,
+  Plus,
+  X,
+  Search,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import type { ShopMessage } from "@/types/shop";
+import type { ShopMessage, ShopStatus } from "@/types/shop";
 
 interface WhatsAppChatClientProps {
   currentUser: {
@@ -25,7 +29,16 @@ interface WhatsAppChatClientProps {
     isAdmin: boolean;
   };
   initialMessages: ShopMessage[];
+  initialStatuses: ShopStatus[];
 }
+
+const STATUS_COLORS = [
+  "#005c4b",
+  "#92400e",
+  "#9f1239",
+  "#1e3a8a",
+  "#581c87",
+];
 
 interface ConversationSummary {
   userId: string;
@@ -59,14 +72,26 @@ function formatDuration(sec: number | null): string {
 export function WhatsAppChatClient({
   currentUser,
   initialMessages,
+  initialStatuses,
 }: WhatsAppChatClientProps) {
+  const [waMode, setWaMode] = useState<"chats" | "statuses">("chats");
   const [messages, setMessages] = useState<ShopMessage[]>(initialMessages);
+  const [statuses, setStatuses] = useState<ShopStatus[]>(initialStatuses);
+  const [searchConv, setSearchConv] = useState("");
   const [selectedConversationId, setSelectedConversationId] = useState<string>(
     currentUser.isAdmin ? "" : currentUser.id
   );
   const [mobileShowThread, setMobileShowThread] = useState(
     !currentUser.isAdmin
   );
+
+  // Status modal & viewer state
+  const [viewingStatus, setViewingStatus] = useState<ShopStatus | null>(null);
+  const [newStatusOpen, setNewStatusOpen] = useState(false);
+  const [newStatusText, setNewStatusText] = useState("");
+  const [newStatusColor, setNewStatusColor] = useState(STATUS_COLORS[0]);
+  const [newStatusFile, setNewStatusFile] = useState<File | null>(null);
+  const [publishingStatus, setPublishingStatus] = useState(false);
 
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
@@ -111,6 +136,91 @@ export function WhatsAppChatClient({
         new Date(a.lastMessage.created_at).getTime()
     );
   }, [messages]);
+
+  const filteredConversations = useMemo(() => {
+    const q = searchConv.trim().toLowerCase();
+    if (!q) return conversations;
+    return conversations.filter((c) =>
+      c.clientName.toLowerCase().includes(q)
+    );
+  }, [conversations, searchConv]);
+
+  const adminStatuses = useMemo(
+    () => statuses.filter((s) => s.author_role === "admin"),
+    [statuses]
+  );
+  const userStatuses = useMemo(
+    () => statuses.filter((s) => s.author_role !== "admin"),
+    [statuses]
+  );
+
+  const handlePublishStatus = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newStatusText.trim() && !newStatusFile) return;
+    setPublishingStatus(true);
+    setError(null);
+
+    try {
+      const supabase = createClient();
+      let mediaUrl: string | null = null;
+      let statusType: "text" | "image" = "text";
+
+      if (newStatusFile) {
+        const ext = newStatusFile.name.split(".").pop()?.toLowerCase() || "jpg";
+        const path = `${currentUser.id}/status-${Date.now()}.${ext}`;
+        const { error: upErr } = await supabase.storage
+          .from(CHAT_BUCKET)
+          .upload(path, newStatusFile, { upsert: true });
+        if (upErr) {
+          setError(`Erreur upload statut : ${upErr.message}`);
+          setPublishingStatus(false);
+          return;
+        }
+        mediaUrl = supabase.storage.from(CHAT_BUCKET).getPublicUrl(path).data
+          .publicUrl;
+        statusType = "image";
+      }
+
+      const { data, error: insErr } = await supabase
+        .from("shop_statuses")
+        .insert({
+          user_id: currentUser.id,
+          author_name: currentUser.isAdmin
+            ? "Mohamed Kanakomo"
+            : currentUser.name,
+          author_role: currentUser.isAdmin ? "admin" : "client",
+          status_type: statusType,
+          content: newStatusText.trim() || null,
+          media_url: mediaUrl,
+          bg_color: newStatusColor,
+        })
+        .select()
+        .single();
+
+      if (insErr) {
+        setError(insErr.message);
+      } else if (data) {
+        setStatuses((prev) => [data as ShopStatus, ...prev]);
+        setNewStatusText("");
+        setNewStatusFile(null);
+        setNewStatusOpen(false);
+      }
+    } finally {
+      setPublishingStatus(false);
+    }
+  };
+
+  const handleDeleteStatus = async (id: string) => {
+    const supabase = createClient();
+    const { error: delErr } = await supabase
+      .from("shop_statuses")
+      .delete()
+      .eq("id", id);
+    if (!delErr) {
+      setStatuses((prev) => prev.filter((s) => s.id !== id));
+      if (viewingStatus?.id === id) setViewingStatus(null);
+    }
+  };
 
   const activeConversationId = currentUser.isAdmin
     ? selectedConversationId || conversations[0]?.userId || ""
@@ -360,7 +470,154 @@ export function WhatsAppChatClient({
 
   return (
     <div className="mx-auto max-w-6xl px-0 sm:px-4 sm:py-6">
-      <div className="flex h-[calc(100dvh-4.5rem)] sm:h-[78dvh] overflow-hidden sm:rounded-2xl border-y sm:border border-white/10 bg-[#0b141a] shadow-2xl">
+      {/* Top WhatsApp Mode Bar: Discussions | Statuts */}
+      <div className="flex items-center justify-between border-b border-white/10 bg-[#202c33] px-4 py-2.5 sm:rounded-t-2xl sm:border-x sm:border-t">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setWaMode("chats")}
+            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition cursor-pointer ${
+              waMode === "chats"
+                ? "bg-[#00a884] text-white"
+                : "text-zinc-300 hover:bg-white/10"
+            }`}
+          >
+            <MessageCircle className="h-3.5 w-3.5" />
+            Discussions
+          </button>
+          <button
+            type="button"
+            onClick={() => setWaMode("statuses")}
+            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition cursor-pointer ${
+              waMode === "statuses"
+                ? "bg-[#00a884] text-white"
+                : "text-zinc-300 hover:bg-white/10"
+            }`}
+          >
+            <CircleDot className="h-3.5 w-3.5" />
+            Statuts ({statuses.length})
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            setWaMode("statuses");
+            setNewStatusOpen(true);
+          }}
+          className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 cursor-pointer"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          Mon statut
+        </button>
+      </div>
+
+      {waMode === "statuses" ? (
+        <div className="min-h-[70dvh] border-b sm:border-x sm:rounded-b-2xl border-white/10 bg-[#111b21] p-4 sm:p-6 space-y-6">
+          {/* Admin Statuses (Mohamed Kanakomo) */}
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">
+              Statuts de Mohamed Kanakomo (Administrateur)
+            </p>
+            {adminStatuses.length === 0 ? (
+              <p className="mt-2 text-xs text-zinc-400">
+                Aucun statut publié par l&apos;administrateur dans les dernières 24h.
+              </p>
+            ) : (
+              <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {adminStatuses.map((st) => (
+                  <button
+                    key={st.id}
+                    type="button"
+                    onClick={() => setViewingStatus(st)}
+                    className="flex items-center gap-3.5 rounded-2xl border border-amber-500/30 bg-[#202c33] p-3.5 text-left transition hover:border-amber-400 cursor-pointer"
+                  >
+                    <div
+                      className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full ring-2 ring-amber-400 ring-offset-2 ring-offset-[#111b21]"
+                      style={{ backgroundColor: st.bg_color }}
+                    >
+                      {st.media_url ? (
+                        <img
+                          src={st.media_url}
+                          alt="Statut"
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-xs font-bold text-white">MK</span>
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <p className="truncate text-sm font-bold text-white">
+                          {st.author_name}
+                        </p>
+                        <ShieldCheck className="h-4 w-4 shrink-0 text-amber-400" />
+                      </div>
+                      <p className="mt-0.5 truncate text-xs text-zinc-300">
+                        {st.content || "📷 Photo statut"}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-zinc-500">
+                        {formatTime(st.created_at)}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* User Statuses */}
+          <div className="border-t border-white/10 pt-5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+              Statuts des utilisateurs ({userStatuses.length})
+            </p>
+            {userStatuses.length === 0 ? (
+              <p className="mt-2 text-xs text-zinc-400">
+                Soyez le premier utilisateur à partager un statut 24h avec le
+                bouton « + Mon statut ».
+              </p>
+            ) : (
+              <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {userStatuses.map((st) => (
+                  <button
+                    key={st.id}
+                    type="button"
+                    onClick={() => setViewingStatus(st)}
+                    className="flex items-center gap-3.5 rounded-2xl border border-white/10 bg-[#202c33] p-3.5 text-left transition hover:border-emerald-500/50 cursor-pointer"
+                  >
+                    <div
+                      className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full ring-2 ring-[#00a884] ring-offset-2 ring-offset-[#111b21]"
+                      style={{ backgroundColor: st.bg_color }}
+                    >
+                      {st.media_url ? (
+                        <img
+                          src={st.media_url}
+                          alt="Statut"
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <UserIcon className="h-5 w-5 text-white" />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-white">
+                        {st.author_name}
+                      </p>
+                      <p className="mt-0.5 truncate text-xs text-zinc-300">
+                        {st.content || "📷 Photo statut"}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-zinc-500">
+                        {formatTime(st.created_at)}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      ) : (
+      <div className="flex h-[calc(100dvh-8rem)] sm:h-[74dvh] overflow-hidden sm:rounded-b-2xl border-b sm:border-x border-white/10 bg-[#0b141a] shadow-2xl">
         {/* Left Sidebar: Conversations (Admin only) */}
         {currentUser.isAdmin && (
           <aside
@@ -384,14 +641,26 @@ export function WhatsAppChatClient({
               </div>
             </div>
 
+            <div className="border-b border-white/10 bg-[#111b21] px-3 py-2">
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
+                <input
+                  type="search"
+                  value={searchConv}
+                  onChange={(e) => setSearchConv(e.target.value)}
+                  placeholder="Rechercher un client..."
+                  className="w-full rounded-lg bg-[#202c33] py-1.5 pl-8 pr-3 text-xs text-white placeholder:text-zinc-400 focus:outline-none"
+                />
+              </div>
+            </div>
+
             <div className="flex-1 overflow-y-auto divide-y divide-white/5">
-              {conversations.length === 0 ? (
+              {filteredConversations.length === 0 ? (
                 <div className="p-8 text-center text-xs text-zinc-400">
-                  Aucune discussion client pour le moment. Dès qu&apos;un client
-                  vous écrira, la conversation apparaîtra ici.
+                  Aucune discussion trouvée.
                 </div>
               ) : (
-                conversations.map((conv) => {
+                filteredConversations.map((conv) => {
                   const isActive = conv.userId === activeConversationId;
                   return (
                     <button
@@ -692,6 +961,161 @@ export function WhatsAppChatClient({
           )}
         </section>
       </div>
+      )}
+
+      {/* Fullscreen Status Viewer Modal */}
+      {viewingStatus && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur"
+          onClick={() => setViewingStatus(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative flex w-full max-w-md flex-col overflow-hidden rounded-3xl border border-white/15 shadow-2xl"
+            style={{ backgroundColor: viewingStatus.bg_color }}
+          >
+            <div className="flex items-center justify-between bg-black/35 px-4 py-3 text-white">
+              <div>
+                <p className="text-sm font-bold flex items-center gap-1.5">
+                  {viewingStatus.author_name}
+                  {viewingStatus.author_role === "admin" && (
+                    <ShieldCheck className="h-4 w-4 text-amber-400" />
+                  )}
+                </p>
+                <p className="text-[11px] opacity-75">
+                  Publié à {formatTime(viewingStatus.created_at)} • Visible 24h
+                </p>
+              </div>
+              <div className="flex items-center gap-1">
+                {(viewingStatus.user_id === currentUser.id ||
+                  currentUser.isAdmin) && (
+                  <button
+                    type="button"
+                    onClick={() => void handleDeleteStatus(viewingStatus.id)}
+                    className="rounded-lg p-1.5 text-rose-300 hover:bg-black/30 cursor-pointer"
+                    title="Supprimer ce statut"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setViewingStatus(null)}
+                  className="rounded-lg p-1.5 text-white hover:bg-black/30 cursor-pointer"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+            </div>
+
+            {viewingStatus.media_url && (
+              <img
+                src={viewingStatus.media_url}
+                alt="Statut"
+                className="max-h-[55dvh] w-full object-contain bg-black"
+              />
+            )}
+
+            {viewingStatus.content && (
+              <div className="flex min-h-44 items-center justify-center p-8 text-center text-lg font-semibold leading-relaxed text-white">
+                {viewingStatus.content}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Publish New Status Modal */}
+      {newStatusOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#111b21] p-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <h2 className="text-base font-bold text-white">
+                Publier un statut (24h)
+              </h2>
+              <button
+                type="button"
+                onClick={() => setNewStatusOpen(false)}
+                className="rounded-lg p-1 text-zinc-400 hover:text-white cursor-pointer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handlePublishStatus} className="mt-4 space-y-4">
+              <div>
+                <label className="mb-1.5 block text-xs text-zinc-400">
+                  Texte du statut
+                </label>
+                <textarea
+                  rows={3}
+                  value={newStatusText}
+                  onChange={(e) => setNewStatusText(e.target.value)}
+                  placeholder="Partagez une nouveauté, une promo ou un message..."
+                  className="w-full rounded-xl border border-white/10 bg-[#202c33] p-3 text-sm text-white focus:border-[#00a884] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs text-zinc-400">
+                  Photo (optionnelle)
+                </label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) =>
+                    setNewStatusFile(e.target.files?.[0] ?? null)
+                  }
+                  className="w-full rounded-xl border border-white/10 bg-[#202c33] p-2 text-xs text-zinc-300"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs text-zinc-400">
+                  Couleur de fond
+                </label>
+                <div className="flex gap-2">
+                  {STATUS_COLORS.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setNewStatusColor(c)}
+                      style={{ backgroundColor: c }}
+                      className={`h-8 w-8 rounded-full border-2 cursor-pointer ${
+                        newStatusColor === c
+                          ? "border-white scale-110"
+                          : "border-transparent"
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setNewStatusOpen(false)}
+                  className="rounded-xl border border-white/10 px-4 py-2 text-xs font-medium text-zinc-300 cursor-pointer"
+                >
+                  Annuler
+                </button>
+                <button
+                  type="submit"
+                  disabled={
+                    publishingStatus || (!newStatusText.trim() && !newStatusFile)
+                  }
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#00a884] px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 cursor-pointer"
+                >
+                  {publishingStatus && (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  )}
+                  Publier le statut
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -11,6 +11,7 @@ import {
   ArrowLeft,
   Tag,
   X,
+  Smartphone,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useCurrency } from "@/context/CurrencyContext";
@@ -18,25 +19,35 @@ import type { SupportedCurrency } from "@/types/shop";
 
 interface CheckoutClientProps {
   stripeConfigured: boolean;
+  mobileMoneyConfigured: boolean;
   user: {
     id: string;
     email: string;
     name: string;
+    phone?: string;
   } | null;
 }
 
-export function CheckoutClient({ stripeConfigured, user }: CheckoutClientProps) {
+type PaymentChoice = "STRIPE_CARD" | "ORANGE_MONEY" | "WAVE" | "MOBICASH";
+
+export function CheckoutClient({
+  stripeConfigured,
+  mobileMoneyConfigured,
+  user,
+}: CheckoutClientProps) {
   const { items, subtotalCents, shippingCents, totalCents } = useCart();
   const { currency, setCurrency, formatEur } = useCurrency();
 
+  const [paymentChoice, setPaymentChoice] =
+    useState<PaymentChoice>("STRIPE_CARD");
   const [customerName, setCustomerName] = useState(user?.name || "");
   const [customerEmail, setCustomerEmail] = useState(user?.email || "");
-  const [customerPhone, setCustomerPhone] = useState("");
+  const [customerPhone, setCustomerPhone] = useState(user?.phone || "");
   const [line1, setLine1] = useState("");
   const [line2, setLine2] = useState("");
   const [city, setCity] = useState("");
-  const [postalCode, setPostalCode] = useState("");
-  const [country, setCountry] = useState("France");
+  const [postalCode, setPostalCode] = useState("1000");
+  const [country, setCountry] = useState("Mali");
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -111,14 +122,20 @@ export function CheckoutClient({ stripeConfigured, user }: CheckoutClientProps) 
     setError(null);
 
     try {
-      const res = await fetch("/api/checkout", {
+      const isMobileMoney = paymentChoice !== "STRIPE_CARD";
+      const endpoint = isMobileMoney
+        ? "/api/checkout/mobile-money"
+        : "/api/checkout";
+
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          channel: isMobileMoney ? paymentChoice : undefined,
           customerName,
           customerEmail,
           customerPhone,
-          currency,
+          currency: isMobileMoney ? "XOF" : currency,
           shippingAddress: {
             line1,
             line2,
@@ -339,48 +356,127 @@ export function CheckoutClient({ stripeConfigured, user }: CheckoutClientProps) 
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-6 space-y-3">
+          <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-6 space-y-4">
             <h2 className="text-base font-semibold text-white">
-              Devise de paiement
+              Moyen de paiement
             </h2>
-            <p className="text-xs text-zinc-400">
-              Choisissez la devise dans laquelle vous souhaitez régler par carte bancaire ou carte prépayée :
-            </p>
-            <div className="grid grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               {(
                 [
-                  { code: "XOF", label: "Franc CFA (F CFA)" },
-                  { code: "EUR", label: "Euro (€)" },
-                  { code: "USD", label: "Dollar ($)" },
-                ] as Array<{ code: SupportedCurrency; label: string }>
-              ).map((opt) => (
+                  {
+                    id: "STRIPE_CARD",
+                    label: "Carte / Prépayée",
+                    sub: "Visa, Mastercard, CB",
+                    accent: "border-amber-500 bg-amber-500/15 text-amber-300",
+                  },
+                  {
+                    id: "ORANGE_MONEY",
+                    label: "Orange Money",
+                    sub: "Mobile Money FCFA",
+                    accent: "border-orange-500 bg-orange-500/15 text-orange-300",
+                  },
+                  {
+                    id: "WAVE",
+                    label: "Wave",
+                    sub: "Mobile Money FCFA",
+                    accent: "border-sky-500 bg-sky-500/15 text-sky-300",
+                  },
+                  {
+                    id: "MOBICASH",
+                    label: "Mobicash",
+                    sub: "Moov Money FCFA",
+                    accent: "border-emerald-500 bg-emerald-500/15 text-emerald-300",
+                  },
+                ] as Array<{
+                  id: PaymentChoice;
+                  label: string;
+                  sub: string;
+                  accent: string;
+                }>
+              ).map((m) => (
                 <button
-                  key={opt.code}
+                  key={m.id}
                   type="button"
-                  onClick={() => setCurrency(opt.code)}
-                  className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition cursor-pointer ${
-                    currency === opt.code
-                      ? "border-amber-500 bg-amber-500/15 text-amber-300"
+                  onClick={() => {
+                    setPaymentChoice(m.id);
+                    if (m.id !== "STRIPE_CARD") setCurrency("XOF");
+                  }}
+                  className={`flex flex-col items-start rounded-xl border p-3 text-left transition cursor-pointer ${
+                    paymentChoice === m.id
+                      ? m.accent
                       : "border-white/10 bg-zinc-950 text-zinc-400 hover:border-white/25 hover:text-white"
                   }`}
                 >
-                  {opt.label}
+                  <span className="text-xs font-bold">{m.label}</span>
+                  <span className="mt-0.5 text-[10px] opacity-75">{m.sub}</span>
                 </button>
               ))}
             </div>
+
+            {paymentChoice !== "STRIPE_CARD" && !mobileMoneyConfigured && (
+              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+                Pour activer <strong>Orange Money, Wave & Mobicash</strong> avec une seule API, ajoutez{" "}
+                <code className="rounded bg-black/40 px-1">CINETPAY_API_KEY</code> et{" "}
+                <code className="rounded bg-black/40 px-1">CINETPAY_SITE_ID</code> dans vos variables d&apos;environnement Vercel / <code>.env.local</code>.
+              </div>
+            )}
+
+            {paymentChoice === "STRIPE_CARD" && (
+              <div className="pt-2 border-t border-white/10 space-y-2.5">
+                <p className="text-xs text-zinc-400">
+                  Devise de règlement par carte bancaire ou prépayée :
+                </p>
+                <div className="grid grid-cols-3 gap-2.5">
+                  {(
+                    [
+                      { code: "XOF", label: "Franc CFA (F CFA)" },
+                      { code: "EUR", label: "Euro (€)" },
+                      { code: "USD", label: "Dollar ($)" },
+                    ] as Array<{ code: SupportedCurrency; label: string }>
+                  ).map((opt) => (
+                    <button
+                      key={opt.code}
+                      type="button"
+                      onClick={() => setCurrency(opt.code)}
+                      className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition cursor-pointer ${
+                        currency === opt.code
+                          ? "border-amber-500 bg-amber-500/15 text-amber-300"
+                          : "border-white/10 bg-zinc-950 text-zinc-400 hover:border-white/25 hover:text-white"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           <button
             type="submit"
-            disabled={loading || !stripeConfigured}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-6 py-4 text-sm font-semibold text-white shadow-lg shadow-orange-500/25 transition hover:bg-orange-400 disabled:opacity-50 cursor-pointer"
+            disabled={
+              loading ||
+              (paymentChoice === "STRIPE_CARD" && !stripeConfigured) ||
+              (paymentChoice !== "STRIPE_CARD" && !mobileMoneyConfigured)
+            }
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-4 text-sm font-semibold text-white shadow-lg shadow-orange-500/25 transition hover:brightness-110 disabled:opacity-50 cursor-pointer"
           >
             {loading ? (
               <Loader2 className="h-5 w-5 animate-spin" />
-            ) : (
+            ) : paymentChoice === "STRIPE_CARD" ? (
               <>
                 <CreditCard className="h-5 w-5" />
-                Payer {formatEur(finalTotalCents)} avec Stripe
+                Payer {formatEur(finalTotalCents)} par Carte (Stripe)
+              </>
+            ) : (
+              <>
+                <Smartphone className="h-5 w-5" />
+                Payer {formatEur(finalTotalCents)} via{" "}
+                {paymentChoice === "ORANGE_MONEY"
+                  ? "Orange Money"
+                  : paymentChoice === "WAVE"
+                    ? "Wave"
+                    : "Mobicash"}
               </>
             )}
           </button>

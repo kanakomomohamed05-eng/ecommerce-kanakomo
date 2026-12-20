@@ -14,6 +14,7 @@ import type {
   ShopCoupon,
   ShopOrder,
   ShopProduct,
+  ShopSettings,
 } from "@/types/shop";
 
 export const metadata = {
@@ -62,6 +63,8 @@ export default async function AdminPage() {
     { data: categoriesData },
     { data: couponsData },
     { data: adsData },
+    { data: settingsData },
+    { count: pushSubCount },
   ] = await Promise.all([
     supabase
       .from("shop_products")
@@ -83,6 +86,14 @@ export default async function AdminPage() {
       .from("shop_ads")
       .select("*")
       .order("sort_order", { ascending: true }),
+    supabase
+      .from("shop_settings")
+      .select("*")
+      .eq("id", "default")
+      .maybeSingle(),
+    supabase
+      .from("shop_push_subscriptions")
+      .select("id", { count: "exact", head: true }),
   ]);
 
   let usersSummary: AdminUserSummary[] = [];
@@ -117,6 +128,8 @@ export default async function AdminPage() {
       initialCategories={(categoriesData ?? []) as ShopCategory[]}
       initialCoupons={(couponsData ?? []) as ShopCoupon[]}
       initialAds={(adsData ?? []) as ShopAd[]}
+      initialSettings={(settingsData as ShopSettings | null) ?? null}
+      pushSubscriberCount={pushSubCount ?? 0}
       initialUsers={usersSummary}
       isSuperAdmin={user.email?.toLowerCase() === SUPER_ADMIN_EMAIL}
     />

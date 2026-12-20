@@ -163,6 +163,37 @@ export interface ShopMessage {
   created_at: string;
 }
 
+export interface ShopStatus {
+  id: string;
+  user_id: string;
+  author_name: string;
+  author_role: "admin" | "client";
+  status_type: "text" | "image";
+  content: string | null;
+  media_url: string | null;
+  bg_color: string;
+  expires_at: string;
+  created_at: string;
+}
+
+export interface ShopSettings {
+  id: string;
+  store_name: string;
+  store_tagline: string;
+  owner_name: string;
+  contact_email: string;
+  whatsapp_number: string;
+  default_currency: SupportedCurrency;
+  free_shipping_threshold_cents: number;
+  standard_shipping_cents: number;
+  stripe_enabled: boolean;
+  orange_money_enabled: boolean;
+  wave_enabled: boolean;
+  mobicash_enabled: boolean;
+  maintenance_mode: boolean;
+  updated_at: string;
+}
+
 export interface CartItem {
   cartKey: string;
   productId: string;

@@ -19,6 +19,8 @@ import {
   Users,
   ShieldCheck,
   Megaphone,
+  Settings,
+  Bell,
 } from "lucide-react";
 import type { AdminUserSummary } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/client";
@@ -36,6 +38,8 @@ import type {
   ShopOrder,
   ShopProduct,
   ShopProductVariant,
+  ShopSettings,
+  SupportedCurrency,
 } from "@/types/shop";
 import { ProductImageUpload } from "@/components/admin/ProductImageUpload";
 
@@ -45,11 +49,20 @@ interface AdminDashboardClientProps {
   initialCategories: ShopCategory[];
   initialCoupons: ShopCoupon[];
   initialAds: ShopAd[];
+  initialSettings: ShopSettings | null;
+  pushSubscriberCount: number;
   initialUsers: AdminUserSummary[];
   isSuperAdmin: boolean;
 }
 
-type Tab = "products" | "orders" | "coupons" | "ads" | "categories" | "users";
+type Tab =
+  | "products"
+  | "orders"
+  | "coupons"
+  | "ads"
+  | "categories"
+  | "users"
+  | "settings";
 
 const EMPTY_FORM = {
   id: "",
@@ -74,6 +87,8 @@ export function AdminDashboardClient({
   initialCategories,
   initialCoupons,
   initialAds,
+  initialSettings,
+  pushSubscriberCount,
   initialUsers,
   isSuperAdmin,
 }: AdminDashboardClientProps) {
@@ -86,6 +101,38 @@ export function AdminDashboardClient({
   const [coupons, setCoupons] = useState<ShopCoupon[]>(initialCoupons);
   const [ads, setAds] = useState<ShopAd[]>(initialAds);
   const [users, setUsers] = useState<AdminUserSummary[]>(initialUsers);
+
+  // Push Notification Broadcast state
+  const [pushTitle, setPushTitle] = useState("Kanakomo Beauté ✨ Promo Flash !");
+  const [pushBody, setPushBody] = useState(
+    "Découvrez nos pommades karité & parfums Musc Tahara ! -10% avec BIENVENUE10."
+  );
+  const [pushUrl, setPushUrl] = useState("/products");
+  const [pushSending, setPushSending] = useState(false);
+  const [pushResult, setPushResult] = useState<string | null>(null);
+
+  // Complete App Settings state
+  const [settings, setSettings] = useState<ShopSettings>(
+    initialSettings ?? {
+      id: "default",
+      store_name: "Kanakomo Beauté",
+      store_tagline: "Cosmétiques Naturels, Pommades & Produits Divers",
+      owner_name: "Mohamed Kanakomo",
+      contact_email: "kanakomomohamed05@gmail.com",
+      whatsapp_number: "+223 72 07 72 47",
+      default_currency: "XOF",
+      free_shipping_threshold_cents: 5000,
+      standard_shipping_cents: 490,
+      stripe_enabled: true,
+      orange_money_enabled: true,
+      wave_enabled: true,
+      mobicash_enabled: true,
+      maintenance_mode: false,
+      updated_at: new Date().toISOString(),
+    }
+  );
+  const [settingsSaving, setSettingsSaving] = useState(false);
+  const [settingsMsg, setSettingsMsg] = useState<string | null>(null);
 
   // Ads creation form
   const [adTitle, setAdTitle] = useState("");
@@ -592,6 +639,67 @@ export function AdminDashboardClient({
     }
   };
 
+  const handleBroadcastPush = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPushSending(true);
+    setPushResult(null);
+    try {
+      const res = await fetch("/api/admin/push/broadcast", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: pushTitle.trim(),
+          body: pushBody.trim(),
+          url: pushUrl.trim() || "/products",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setPushResult(data.error || "Erreur lors de l'envoi push.");
+      } else {
+        setPushResult(
+          data.message ||
+            `Notification publicitaire envoyée à ${data.sent}/${data.total} appareil(s) !`
+        );
+      }
+    } catch {
+      setPushResult("Erreur réseau lors de la diffusion push.");
+    } finally {
+      setPushSending(false);
+    }
+  };
+
+  const handleSaveSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSettingsSaving(true);
+    setSettingsMsg(null);
+    const supabase = createClient();
+    const { error } = await supabase.from("shop_settings").upsert({
+      id: "default",
+      store_name: settings.store_name.trim(),
+      store_tagline: settings.store_tagline.trim(),
+      owner_name: settings.owner_name.trim(),
+      contact_email: settings.contact_email.trim(),
+      whatsapp_number: settings.whatsapp_number.trim(),
+      default_currency: settings.default_currency,
+      free_shipping_threshold_cents: settings.free_shipping_threshold_cents,
+      standard_shipping_cents: settings.standard_shipping_cents,
+      stripe_enabled: settings.stripe_enabled,
+      orange_money_enabled: settings.orange_money_enabled,
+      wave_enabled: settings.wave_enabled,
+      mobicash_enabled: settings.mobicash_enabled,
+      maintenance_mode: settings.maintenance_mode,
+      updated_at: new Date().toISOString(),
+    });
+    if (error) {
+      setSettingsMsg(`Erreur : ${error.message}`);
+    } else {
+      setSettingsMsg("Paramètres de l'application enregistrés avec succès !");
+      router.refresh();
+    }
+    setSettingsSaving(false);
+  };
+
   const handleCreateCategory = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!catName.trim()) return;
@@ -683,9 +791,10 @@ export function AdminDashboardClient({
           { id: "products" as Tab, label: `Produits (${products.length})`, icon: Package },
           { id: "orders" as Tab, label: `Commandes (${orders.length})`, icon: ShoppingCart },
           { id: "coupons" as Tab, label: `Codes promo (${coupons.length})`, icon: Tag },
-          { id: "ads" as Tab, label: `Publicités (${ads.length})`, icon: Megaphone },
+          { id: "ads" as Tab, label: `Publicités & Push (${ads.length})`, icon: Megaphone },
           { id: "categories" as Tab, label: `Rayons (${categories.length})`, icon: Layers },
           { id: "users" as Tab, label: `Utilisateurs & Admins (${users.length})`, icon: Users },
+          { id: "settings" as Tab, label: "Paramètres", icon: Settings },
         ].map((t) => {
           const Icon = t.icon;
           return (
@@ -1161,7 +1270,71 @@ export function AdminDashboardClient({
             </form>
           </div>
 
-          <div className="lg:col-span-7 space-y-3">
+          <div className="lg:col-span-7 space-y-5">
+            {/* Background Push Notification Broadcaster */}
+            <form
+              onSubmit={handleBroadcastPush}
+              className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5 space-y-3"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="flex items-center gap-2 text-sm font-bold text-amber-300">
+                  <Bell className="h-4 w-4" />
+                  Diffuser une notification Push publicitaire (même site fermé)
+                </h3>
+                <span className="rounded-full bg-black/30 px-2.5 py-0.5 text-[11px] font-semibold text-amber-200">
+                  {pushSubscriberCount} appareil(s) abonné(s)
+                </span>
+              </div>
+              <p className="text-xs text-zinc-300">
+                Envoie instantanément une notification système sur les téléphones Android, iOS (PWA) et PC Windows abonnés, même si l&apos;utilisateur n&apos;a pas ouvert la boutique.
+              </p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <input
+                  type="text"
+                  required
+                  value={pushTitle}
+                  onChange={(e) => setPushTitle(e.target.value)}
+                  placeholder="Titre de la notification"
+                  className="rounded-xl border border-white/10 bg-zinc-950 px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none"
+                />
+                <input
+                  type="text"
+                  value={pushUrl}
+                  onChange={(e) => setPushUrl(e.target.value)}
+                  placeholder="Lien (/products)"
+                  className="rounded-xl border border-white/10 bg-zinc-950 px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none"
+                />
+              </div>
+              <textarea
+                rows={2}
+                required
+                value={pushBody}
+                onChange={(e) => setPushBody(e.target.value)}
+                placeholder="Message publicitaire..."
+                className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none"
+              />
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <button
+                  type="submit"
+                  disabled={pushSending}
+                  className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-zinc-950 hover:bg-amber-400 disabled:opacity-50 cursor-pointer"
+                >
+                  {pushSending ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Bell className="h-3.5 w-3.5" />
+                  )}
+                  Envoyer la pub à tous les abonnés
+                </button>
+                {pushResult && (
+                  <span className="text-xs font-medium text-emerald-300">
+                    {pushResult}
+                  </span>
+                )}
+              </div>
+            </form>
+
+            <div className="space-y-3">
             {ads.map((ad) => (
               <div
                 key={ad.id}
@@ -1199,6 +1372,7 @@ export function AdminDashboardClient({
                 </div>
               </div>
             ))}
+            </div>
           </div>
         </div>
       )}
@@ -1427,6 +1601,193 @@ export function AdminDashboardClient({
             )}
           </div>
         </div>
+      )}
+
+      {/* Settings Tab */}
+      {tab === "settings" && (
+        <form
+          onSubmit={handleSaveSettings}
+          className="mt-6 max-w-3xl rounded-2xl border border-white/10 bg-zinc-900/60 p-6 space-y-6"
+        >
+          <div>
+            <h2 className="text-lg font-bold text-white">
+              Paramètres complets de l&apos;application
+            </h2>
+            <p className="mt-1 text-xs text-zinc-400">
+              Réservé exclusivement à l&apos;administrateur principal : Mohamed Kanakomo.
+            </p>
+          </div>
+
+          {settingsMsg && (
+            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-300">
+              {settingsMsg}
+            </div>
+          )}
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs text-zinc-400">
+                Nom de la boutique
+              </label>
+              <input
+                type="text"
+                value={settings.store_name}
+                onChange={(e) =>
+                  setSettings({ ...settings, store_name: e.target.value })
+                }
+                className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-zinc-400">
+                Administrateur principal
+              </label>
+              <input
+                type="text"
+                value={settings.owner_name}
+                onChange={(e) =>
+                  setSettings({ ...settings, owner_name: e.target.value })
+                }
+                className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs text-zinc-400">
+              Slogan / Description courte
+            </label>
+            <input
+              type="text"
+              value={settings.store_tagline}
+              onChange={(e) =>
+                setSettings({ ...settings, store_tagline: e.target.value })
+              }
+              className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none"
+            />
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div>
+              <label className="mb-1 block text-xs text-zinc-400">
+                Email de contact
+              </label>
+              <input
+                type="email"
+                value={settings.contact_email}
+                onChange={(e) =>
+                  setSettings({ ...settings, contact_email: e.target.value })
+                }
+                className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-zinc-400">
+                Numéro WhatsApp
+              </label>
+              <input
+                type="tel"
+                value={settings.whatsapp_number}
+                onChange={(e) =>
+                  setSettings({ ...settings, whatsapp_number: e.target.value })
+                }
+                className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-zinc-400">
+                Devise par défaut
+              </label>
+              <select
+                value={settings.default_currency}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    default_currency: e.target.value as SupportedCurrency,
+                  })
+                }
+                className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none"
+              >
+                <option value="XOF">Franc CFA (XOF)</option>
+                <option value="EUR">Euro (EUR)</option>
+                <option value="USD">Dollar (USD)</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="border-t border-white/10 pt-4 space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">
+              Moyens de paiement activés
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2 text-sm text-zinc-200">
+              <label className="flex items-center gap-2.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={settings.stripe_enabled}
+                  onChange={(e) =>
+                    setSettings({ ...settings, stripe_enabled: e.target.checked })
+                  }
+                  className="h-4 w-4 accent-amber-500"
+                />
+                Cartes bancaires & prépayées (Stripe)
+              </label>
+              <label className="flex items-center gap-2.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={settings.orange_money_enabled}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      orange_money_enabled: e.target.checked,
+                    })
+                  }
+                  className="h-4 w-4 accent-orange-500"
+                />
+                Orange Money (API CinetPay)
+              </label>
+              <label className="flex items-center gap-2.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={settings.wave_enabled}
+                  onChange={(e) =>
+                    setSettings({ ...settings, wave_enabled: e.target.checked })
+                  }
+                  className="h-4 w-4 accent-sky-500"
+                />
+                Wave (API CinetPay)
+              </label>
+              <label className="flex items-center gap-2.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={settings.mobicash_enabled}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      mobicash_enabled: e.target.checked,
+                    })
+                  }
+                  className="h-4 w-4 accent-emerald-500"
+                />
+                Mobicash / Moov Money (API CinetPay)
+              </label>
+            </div>
+          </div>
+
+          <div className="flex justify-end border-t border-white/10 pt-4">
+            <button
+              type="submit"
+              disabled={settingsSaving}
+              className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-6 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-amber-400 disabled:opacity-50 cursor-pointer"
+            >
+              {settingsSaving ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Check className="h-4 w-4" />
+              )}
+              Enregistrer les paramètres
+            </button>
+          </div>
+        </form>
       )}
 
       {/* Create / Edit Product Modal */}

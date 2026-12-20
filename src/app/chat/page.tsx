@@ -2,10 +2,10 @@ import Link from "next/link";
 import { MessageCircle, ArrowRight } from "lucide-react";
 import { createClient, getAuthContext } from "@/lib/supabase/server";
 import { WhatsAppChatClient } from "@/components/chat/WhatsAppChatClient";
-import type { ShopMessage } from "@/types/shop";
+import type { ShopMessage, ShopStatus } from "@/types/shop";
 
 export const metadata = {
-  title: "WhatsApp Direct avec Mohamed Kanakomo — Kanakomo Beauté",
+  title: "WhatsApp Direct & Statuts — Kanakomo Beauté",
 };
 
 export default async function ChatPage() {
@@ -18,12 +18,12 @@ export default async function ChatPage() {
           <MessageCircle className="h-8 w-8" />
         </div>
         <h1 className="mt-6 text-2xl font-bold text-white">
-          Discussion WhatsApp avec Mohamed Kanakomo
+          WhatsApp & Statuts — Mohamed Kanakomo
         </h1>
         <p className="mt-2 text-sm text-zinc-400">
-          Connectez-vous ou créez votre compte client pour échanger par message
-          écrit, message vocal (🎤) ou photo avec l&apos;administrateur de la
-          boutique.
+          Connectez-vous ou créez votre compte client pour voir les statuts 24h,
+          publier votre statut et discuter par message écrit, vocal (🎤) ou
+          photo avec Mohamed Kanakomo.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link
@@ -45,16 +45,23 @@ export default async function ChatPage() {
   }
 
   const supabase = await createClient();
-  let query = supabase
+  let msgQuery = supabase
     .from("shop_messages")
     .select("*")
     .order("created_at", { ascending: true });
 
   if (!isAdmin) {
-    query = query.eq("conversation_user_id", user.id);
+    msgQuery = msgQuery.eq("conversation_user_id", user.id);
   }
 
-  const { data } = await query;
+  const [{ data: messagesData }, { data: statusesData }] = await Promise.all([
+    msgQuery,
+    supabase
+      .from("shop_statuses")
+      .select("*")
+      .gt("expires_at", new Date().toISOString())
+      .order("created_at", { ascending: false }),
+  ]);
 
   return (
     <WhatsAppChatClient
@@ -67,7 +74,8 @@ export default async function ChatPage() {
         email: user.email || "",
         isAdmin,
       }}
-      initialMessages={(data ?? []) as ShopMessage[]}
+      initialMessages={(messagesData ?? []) as ShopMessage[]}
+      initialStatuses={(statusesData ?? []) as ShopStatus[]}
     />
   );
 }
