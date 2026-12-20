@@ -67,9 +67,9 @@ export function ReviewSection({
         Avis clients ({reviews.length})
       </h2>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-12">
+      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
         {/* Form */}
-        <div className="lg:col-span-5">
+        <div className="min-w-0 lg:col-span-5">
           <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-6">
             <h3 className="text-base font-semibold text-white">
               Donner votre avis

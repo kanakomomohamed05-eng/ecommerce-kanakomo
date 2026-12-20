@@ -76,9 +76,9 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   };
 
   return (
-    <div className="grid gap-10 lg:grid-cols-12">
+    <div className="grid grid-cols-1 gap-8 sm:gap-10 lg:grid-cols-12">
       {/* Gallery */}
-      <div className="lg:col-span-6 space-y-4">
+      <div className="min-w-0 lg:col-span-6 space-y-4">
         <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-zinc-900 aspect-square">
           <img
             src={selectedImg}
@@ -116,7 +116,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
       </div>
 
       {/* Product Info */}
-      <div className="lg:col-span-6 flex flex-col">
+      <div className="min-w-0 lg:col-span-6 flex flex-col">
         <div className="flex items-center gap-3">
           <span className="rounded-full border border-orange-500/30 bg-orange-500/10 px-3 py-0.5 text-xs font-semibold uppercase tracking-wider text-orange-400">
             {product.brand}

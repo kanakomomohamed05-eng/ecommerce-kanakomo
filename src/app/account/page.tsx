@@ -106,7 +106,7 @@ export default async function AccountPage() {
               return (
                 <div
                   key={order.id}
-                  className="rounded-2xl border border-white/10 bg-zinc-900/60 p-6"
+                  className="rounded-2xl border border-white/10 bg-zinc-900/60 p-4 sm:p-6 overflow-x-clip"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
                     <div>

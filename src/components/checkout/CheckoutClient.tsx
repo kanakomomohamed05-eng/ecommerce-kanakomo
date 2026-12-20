@@ -173,7 +173,7 @@ export function CheckoutClient({
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-6xl overflow-x-clip px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
       <Link
         href="/cart"
         className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 hover:text-white"
@@ -182,7 +182,7 @@ export function CheckoutClient({
         Retour au panier
       </Link>
 
-      <h1 className="mt-4 text-3xl font-bold text-white">
+      <h1 className="mt-4 text-2xl font-bold text-white sm:text-3xl">
         Finaliser la commande
       </h1>
 
@@ -231,15 +231,15 @@ export function CheckoutClient({
         </div>
       )}
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-12">
-        <form onSubmit={handleSubmit} className="lg:col-span-7 space-y-6">
+      <div className="mt-6 grid grid-cols-1 gap-6 sm:mt-8 sm:gap-10 lg:grid-cols-12">
+        <form onSubmit={handleSubmit} className="min-w-0 lg:col-span-7 space-y-5 sm:space-y-6">
           {error && (
-            <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+            <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300 break-words">
               {error}
             </div>
           )}
 
-          <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-6 space-y-4">
+          <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-4 sm:p-6 space-y-4">
             <h2 className="text-base font-semibold text-white">
               Coordonnées de contact
             </h2>
@@ -285,7 +285,7 @@ export function CheckoutClient({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-6 space-y-4">
+          <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-4 sm:p-6 space-y-4">
             <h2 className="text-base font-semibold text-white">
               Adresse de livraison
             </h2>
@@ -314,7 +314,7 @@ export function CheckoutClient({
                 className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none"
               />
             </div>
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
                 <label className="mb-1.5 block text-xs font-medium text-zinc-400">
                   Code postal *
@@ -356,7 +356,7 @@ export function CheckoutClient({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-6 space-y-4">
+          <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-4 sm:p-6 space-y-4">
             <h2 className="text-base font-semibold text-white">
               Moyen de paiement
             </h2>
@@ -414,7 +414,7 @@ export function CheckoutClient({
             </div>
 
             {paymentChoice !== "STRIPE_CARD" && !mobileMoneyConfigured && (
-              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200 break-words">
                 Pour activer <strong>Orange Money, Wave & Mobicash</strong> avec une seule API, ajoutez{" "}
                 <code className="rounded bg-black/40 px-1">CINETPAY_API_KEY</code> et{" "}
                 <code className="rounded bg-black/40 px-1">CINETPAY_SITE_ID</code> dans vos variables d&apos;environnement Vercel / <code>.env.local</code>.
@@ -426,7 +426,7 @@ export function CheckoutClient({
                 <p className="text-xs text-zinc-400">
                   Devise de règlement par carte bancaire ou prépayée :
                 </p>
-                <div className="grid grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-2.5">
                   {(
                     [
                       { code: "XOF", label: "Franc CFA (F CFA)" },
@@ -488,8 +488,8 @@ export function CheckoutClient({
         </form>
 
         {/* Order Summary */}
-        <aside className="lg:col-span-5">
-          <div className="sticky top-24 rounded-2xl border border-white/10 bg-zinc-900/70 p-6">
+        <aside className="min-w-0 lg:col-span-5">
+          <div className="lg:sticky lg:top-24 rounded-2xl border border-white/10 bg-zinc-900/70 p-4 sm:p-6">
             <h2 className="text-base font-semibold text-white">
               Votre commande ({items.length})
             </h2>

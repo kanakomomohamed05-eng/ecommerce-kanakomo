@@ -69,8 +69,8 @@ export function AdBanner({ ad }: { ad: ShopAd }) {
 
   return (
     <div className="relative overflow-hidden rounded-3xl border border-amber-500/25 bg-gradient-to-r from-zinc-900 via-zinc-900 to-amber-950/40 p-5 sm:p-8 shadow-xl">
-      <div className="grid items-center gap-6 md:grid-cols-12">
-        <div className={hasMedia ? "md:col-span-6 lg:col-span-7" : "md:col-span-12"}>
+      <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-12">
+        <div className={`min-w-0 ${hasMedia ? "md:col-span-6 lg:col-span-7" : "md:col-span-12"}`}>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-300">
             {isVideo ? (
               <Film className="h-3.5 w-3.5" />

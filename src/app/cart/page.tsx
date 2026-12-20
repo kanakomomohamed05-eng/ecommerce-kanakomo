@@ -53,8 +53,8 @@ export default function CartPage() {
         </button>
       </div>
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-12">
-        <div className="lg:col-span-8 space-y-4">
+      <div className="mt-8 grid grid-cols-1 gap-6 sm:gap-10 lg:grid-cols-12">
+        <div className="min-w-0 lg:col-span-8 space-y-4">
           {items.map((item) => (
             <div
               key={item.cartKey}
@@ -131,8 +131,8 @@ export default function CartPage() {
           ))}
         </div>
 
-        <aside className="lg:col-span-4">
-          <div className="sticky top-24 rounded-2xl border border-white/10 bg-zinc-900/70 p-6 space-y-5">
+        <aside className="min-w-0 lg:col-span-4">
+          <div className="lg:sticky lg:top-24 rounded-2xl border border-white/10 bg-zinc-900/70 p-5 sm:p-6 space-y-5">
             <h2 className="text-lg font-bold text-white">Récapitulatif</h2>
 
             <div className="space-y-2.5 text-sm">

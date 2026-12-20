@@ -5,10 +5,17 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 html {
   color-scheme: dark;
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -16,6 +23,18 @@ body {
   color: #f4f4f5;
   font-family: var(--font-sans);
   padding-bottom: env(safe-area-inset-bottom, 0px);
+  overflow-x: clip;
+  width: 100%;
+}
+
+main {
+  overflow-x: clip;
+  width: 100%;
+}
+
+img,
+video {
+  max-width: 100%;
 }
 
 button,
