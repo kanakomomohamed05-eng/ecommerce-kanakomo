@@ -104,6 +104,43 @@ export function UnifiedPayPortalClient({
     }
   };
 
+  const isWave = channel === "WAVE";
+  const waveMerchantLink = process.env.NEXT_PUBLIC_WAVE_PAYMENT_LINK?.trim();
+  const waveDeepLink =
+    isWave && waveMerchantLink
+      ? `${waveMerchantLink}${waveMerchantLink.includes("?") ? "&" : "?"}amount=${Math.round(amount)}`
+      : null;
+
+  const recipients = isWave
+    ? [
+        {
+          raw: "70553766",
+          intl: "+223 70 55 37 66",
+          tag: "Numéro Wave Officiel • Mohamed Kanakomo",
+          primary: true,
+        },
+      ]
+    : [
+        {
+          raw: "70553766",
+          intl: "+223 70 55 37 66",
+          tag:
+            channel === "ORANGE_MONEY"
+              ? "Orange Money / Wave • Mohamed Kanakomo"
+              : "Mohamed Kanakomo (Ligne 1)",
+          primary: channel === "ORANGE_MONEY",
+        },
+        {
+          raw: "64272918",
+          intl: "+223 64 27 29 18",
+          tag:
+            channel === "MOBICASH"
+              ? "Mobicash / Moov Money • Mohamed Kanakomo"
+              : "Mohamed Kanakomo (Ligne 2)",
+          primary: channel === "MOBICASH",
+        },
+      ];
+
   return (
     <div className="mx-auto max-w-xl px-4 py-10 sm:py-14">
       <div className="rounded-3xl border border-white/10 bg-zinc-900/80 p-5 sm:p-8 shadow-2xl space-y-6">
@@ -117,54 +154,101 @@ export function UnifiedPayPortalClient({
           <span className="font-mono text-xs text-zinc-400">{orderNumber}</span>
         </div>
 
-        <div className="rounded-2xl border border-amber-500/25 bg-zinc-950/90 p-5 text-center">
-          <p className="text-xs uppercase tracking-wider text-zinc-400">
-            Montant exact à régler
+        <div
+          className={`rounded-2xl border p-5 text-center ${
+            isWave
+              ? "border-sky-500/35 bg-sky-950/30"
+              : "border-amber-500/25 bg-zinc-950/90"
+          }`}
+        >
+          <p className="text-xs uppercase tracking-wider text-zinc-300">
+            Montant exact à envoyer
           </p>
-          <p className="mt-1.5 text-3xl font-extrabold text-amber-400">
+          <p
+            className={`mt-1.5 text-3xl font-extrabold ${
+              isWave ? "text-sky-300" : "text-amber-400"
+            }`}
+          >
             {formattedAmount}
           </p>
-          <p className="mt-2 text-xs text-zinc-400">{meta.ussdHint}</p>
+          <p className="mt-2 text-xs text-zinc-300">{meta.ussdHint}</p>
+
+          {waveDeepLink && (
+            <a
+              href={waveDeepLink}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#1dc4ff] px-5 py-3 text-xs font-extrabold text-zinc-950 shadow-lg hover:brightness-110"
+            >
+              Ouvrir directement l&apos;application Wave ({formattedAmount})
+              <ArrowRight className="h-4 w-4" />
+            </a>
+          )}
         </div>
 
         <div className="space-y-2.5">
           <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-            Numéros officiels Mohamed Kanakomo (Kanakomo Beauté)
+            {isWave
+              ? "Compte Wave destinataire (Mohamed Kanakomo)"
+              : "Numéros officiels Mohamed Kanakomo (Kanakomo Beauté)"}
           </p>
 
-          {[
-            { raw: "+22364272918", display: "+223 64 27 29 18" },
-            { raw: "+22370553766", display: "+223 70 55 37 66" },
-          ].map((item) => (
+          {recipients.map((item) => (
             <div
               key={item.raw}
-              className="flex items-center justify-between gap-2 rounded-2xl border border-white/10 bg-zinc-950 px-4 py-3"
+              className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-3.5 ${
+                item.primary
+                  ? isWave
+                    ? "border-sky-500/50 bg-sky-500/10"
+                    : "border-amber-500/40 bg-amber-500/10"
+                  : "border-white/10 bg-zinc-950"
+              }`}
             >
-              <div className="flex items-center gap-2.5">
-                <Phone className="h-4 w-4 text-emerald-400 shrink-0" />
-                <span className="font-mono text-sm font-bold text-white">
-                  {item.display}
-                </span>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <Phone className="h-4 w-4 text-emerald-400 shrink-0" />
+                  <span className="font-mono text-base font-extrabold text-white">
+                    {item.intl}
+                  </span>
+                </div>
+                <p className="mt-0.5 text-[11px] text-zinc-300">{item.tag}</p>
               </div>
               <button
                 type="button"
                 onClick={() => void copyNumber(item.raw)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-zinc-800 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-zinc-800 cursor-pointer"
               >
                 {copiedNum === item.raw ? (
                   <>
                     <Check className="h-3.5 w-3.5 text-emerald-400" />
-                    Copié
+                    Numéro copié ({item.raw})
                   </>
                 ) : (
                   <>
                     <Copy className="h-3.5 w-3.5" />
-                    Copier
+                    Copier {item.raw}
                   </>
                 )}
               </button>
             </div>
           ))}
+
+          {isWave && (
+            <ol className="rounded-2xl border border-white/10 bg-zinc-950/70 p-4 text-xs text-zinc-300 space-y-1.5 list-decimal list-inside">
+              <li>
+                Cliquez sur <strong>Copier 70553766</strong> ci-dessus.
+              </li>
+              <li>
+                Ouvrez votre application <strong>Wave</strong> → appuyez sur{" "}
+                <strong>Transfert</strong> → collez <strong>70 55 37 66</strong> et envoyez{" "}
+                <strong className="text-sky-300">{formattedAmount}</strong>.
+              </li>
+              <li>
+                Indiquez votre numéro Wave ci-dessous puis cliquez sur{" "}
+                <strong>Valider ma commande</strong>.
+              </li>
+            </ol>
+          )}
         </div>
 
         {error && (

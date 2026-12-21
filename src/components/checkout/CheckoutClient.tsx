@@ -418,7 +418,9 @@ export function CheckoutClient({
               <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-200 break-words">
                 {mobileMoneyConfigured
                   ? "Paiement Mobile Money automatique activé (redirection sécurisée instantanée en Francs CFA)."
-                  : "Passerelle Mobile Money unifiée active : vous réglerez le montant exact en FCFA avec confirmation instantanée auprès de Mohamed Kanakomo (+223 64 27 29 18 / +223 70 55 37 66)."}
+                  : paymentChoice === "WAVE"
+                    ? "Wave actif : vous enverrez le montant exact en FCFA vers le compte Wave officiel de Mohamed Kanakomo (+223 70 55 37 66) à l'étape suivante."
+                    : "Mobile Money actif : vous réglerez le montant exact en FCFA avec confirmation instantanée auprès de Mohamed Kanakomo (+223 70 55 37 66 / +223 64 27 29 18)."}
               </div>
             )}
 
