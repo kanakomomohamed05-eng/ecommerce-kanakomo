@@ -84,8 +84,18 @@ export default async function OrderInvoicePage({
             <p className="mt-1 text-xs text-zinc-500">
               Date : {formatDate(order.created_at)}
             </p>
-            <p className="mt-2 inline-block rounded-full bg-zinc-100 px-3 py-0.5 text-xs font-semibold text-zinc-700">
-              Statut : {statusMeta.label}
+            <p
+              className={`mt-2 inline-block rounded-full px-3 py-1 text-xs font-extrabold ${
+                order.status === "pending" || order.status === "cancelled"
+                  ? "bg-amber-100 text-amber-900 border border-amber-400"
+                  : "bg-emerald-100 text-emerald-900 border border-emerald-400"
+              }`}
+            >
+              {order.status === "pending"
+                ? "⏳ NON PAYÉE — EN ATTENTE DE VÉRIFICATION"
+                : order.status === "cancelled"
+                  ? "❌ COMMANDE ANNULÉE"
+                  : `✅ ${statusMeta.label.toUpperCase()}`}
             </p>
           </div>
         </div>

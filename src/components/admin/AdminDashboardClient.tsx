@@ -1409,13 +1409,23 @@ export function AdminDashboardClient({
                             order.status === "processing") && (
                             <button
                               type="button"
-                              onClick={() =>
-                                void handleOrderStatusChange(order.id, "paid")
-                              }
+                              onClick={() => {
+                                const amt = formatPrice(
+                                  order.total_cents,
+                                  order.currency
+                                );
+                                if (
+                                  window.confirm(
+                                    `Confirmez-vous avoir réellement reçu ${amt} sur votre solde (${channel}) avant de marquer la commande ${order.order_number} comme PAYÉE ?`
+                                  )
+                                ) {
+                                  void handleOrderStatusChange(order.id, "paid");
+                                }
+                              }}
                               className="inline-flex items-center justify-center gap-1 rounded-lg bg-emerald-500/20 px-2.5 py-1 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500 hover:text-zinc-950 transition cursor-pointer"
                             >
                               <Check className="h-3 w-3" />
-                              Valider reçu {channel === "WAVE" ? "Wave" : ""}
+                              J&apos;ai reçu l&apos;argent ({channel === "WAVE" ? "Wave" : "Payée"})
                             </button>
                           )}
                         </div>
