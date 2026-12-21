@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { AuthForm } from "@/components/auth/AuthForm";
 
 export const metadata = {
-  title: "Inscription — VoltTech",
+  title: "Inscription — Kanakomo Beauté",
 };
 
 export default function RegisterPage() {

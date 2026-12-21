@@ -2,7 +2,7 @@ import Link from "next/link";
 import { XCircle, ArrowLeft, ShoppingBag } from "lucide-react";
 
 export const metadata = {
-  title: "Paiement annulé — VoltTech",
+  title: "Paiement annulé — Kanakomo Beauté",
 };
 
 export default function CheckoutCancelPage() {

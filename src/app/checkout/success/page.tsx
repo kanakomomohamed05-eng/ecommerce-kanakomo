@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CheckCircle2, Package, ArrowRight } from "lucide-react";
+import { CheckCircle2, Package, ArrowRight, MessageCircle } from "lucide-react";
 import { getStripe } from "@/lib/stripe";
 import { createClient, createServiceRoleClient } from "@/lib/supabase/server";
 import { sendOrderConfirmationEmail } from "@/lib/email";
@@ -8,7 +8,7 @@ import { formatPrice } from "@/lib/format";
 import { ClearCartOnMount } from "@/components/checkout/ClearCartOnMount";
 
 export const metadata = {
-  title: "Commande confirmée — VoltTech",
+  title: "Commande confirmée — Kanakomo Beauté",
 };
 
 interface SuccessPageProps {
@@ -30,6 +30,7 @@ export default async function CheckoutSuccessPage({
   let currencyCode = (currency || "XOF").toUpperCase();
   let customerEmail: string | null = null;
   const isCod = provider === "cod";
+  const isMobileMoney = provider === "mobile_money" || provider === "cinetpay";
 
   if (session_id) {
     const stripe = getStripe();
@@ -146,7 +147,9 @@ export default async function CheckoutSuccessPage({
       <p className="mt-3 text-sm text-zinc-400">
         {isCod
           ? "Votre commande en Paiement à la livraison (Cash) est enregistrée ! Mohamed Kanakomo va confirmer votre livraison très rapidement."
-          : "Votre paiement a été validé avec succès. Notre équipe prépare votre colis pour une expédition express."}
+          : isMobileMoney
+            ? "Votre règlement Mobile Money a bien été enregistré ! Mohamed Kanakomo vérifie la transaction et prépare votre expédition express."
+            : "Votre paiement a été validé avec succès. Notre équipe prépare votre colis pour une expédition express."}
       </p>
 
       {(orderNumber || amountTotal) && (
@@ -185,6 +188,13 @@ export default async function CheckoutSuccessPage({
         >
           <Package className="h-4 w-4" />
           Suivre ma commande
+        </Link>
+        <Link
+          href="/chat"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#00a884] px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-500"
+        >
+          <MessageCircle className="h-4 w-4" />
+          Discuter sur WhatsApp
         </Link>
         <Link
           href="/products"

@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { sendOrderConfirmationEmail } from "@/lib/email";
 import { syncOrderToFactureApp } from "@/lib/invoice-sync";
+import { dispatchNotification } from "@/lib/notifications";
+import { formatPrice } from "@/lib/format";
 
 export async function POST(request: Request) {
   try {
@@ -87,6 +89,10 @@ export async function POST(request: Request) {
           }
         }
 
+        const formattedTotal = formatPrice(
+          paidOrder.total_cents,
+          paidOrder.currency || "XOF"
+        );
         await Promise.all([
           sendOrderConfirmationEmail({
             to: paidOrder.customer_email,
@@ -96,6 +102,29 @@ export async function POST(request: Request) {
             currency: paidOrder.currency,
           }),
           syncOrderToFactureApp(paidOrder.id),
+          dispatchNotification(
+            {
+              audience: "admin",
+              kind: "order",
+              title: `Mobile Money validé • ${paidOrder.order_number}`,
+              body: `${paidOrder.customer_name} a payé ${formattedTotal}.`,
+              url: "/admin",
+            },
+            true
+          ),
+          paidOrder.user_id
+            ? dispatchNotification(
+                {
+                  audience: "user",
+                  userId: paidOrder.user_id,
+                  kind: "order",
+                  title: `Paiement confirmé — ${paidOrder.order_number}`,
+                  body: `Merci ! Votre règlement de ${formattedTotal} est validé.`,
+                  url: "/account",
+                },
+                true
+              )
+            : Promise.resolve(),
         ]);
       }
     } else if (status === "REFUSED") {

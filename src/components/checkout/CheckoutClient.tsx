@@ -128,22 +128,16 @@ export function CheckoutClient({
     setError(null);
 
     try {
-      const isCod = paymentChoice === "CASH_ON_DELIVERY";
       const isMobileMoney =
         paymentChoice === "ORANGE_MONEY" ||
         paymentChoice === "WAVE" ||
         paymentChoice === "MOBICASH";
-      const endpoint = isCod
-        ? "/api/checkout/cod"
-        : isMobileMoney
-          ? "/api/checkout/mobile-money"
-          : "/api/checkout";
 
-      const res = await fetch(endpoint, {
+      const res = await fetch("/api/checkout/unified", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          channel: isMobileMoney ? paymentChoice : undefined,
+          channel: paymentChoice,
           customerName,
           customerEmail,
           customerPhone,
@@ -175,7 +169,7 @@ export function CheckoutClient({
       if (data.url) {
         window.location.href = data.url;
       } else {
-        setError("URL de redirection Stripe manquante.");
+        setError("URL de redirection de paiement manquante.");
         setLoading(false);
       }
     } catch {
@@ -198,33 +192,12 @@ export function CheckoutClient({
         Finaliser la commande
       </h1>
 
-      {!stripeConfigured && (
-        <div className="mt-6 flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5 text-sm text-amber-200">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
-          <div>
-            <p className="font-semibold text-amber-300">
-              Clés API Stripe non configurées
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-amber-200/90">
-              Pour activer le paiement Stripe réel, renseignez{" "}
-              <code className="rounded bg-black/40 px-1.5 py-0.5">
-                STRIPE_SECRET_KEY
-              </code>
-              ,{" "}
-              <code className="rounded bg-black/40 px-1.5 py-0.5">
-                NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
-              </code>{" "}
-              et{" "}
-              <code className="rounded bg-black/40 px-1.5 py-0.5">
-                STRIPE_WEBHOOK_SECRET
-              </code>{" "}
-              dans votre fichier{" "}
-              <code className="rounded bg-black/40 px-1.5 py-0.5">
-                .env.local
-              </code>
-              , puis redémarrez le serveur Next.js.
-            </p>
-          </div>
+      {!stripeConfigured && paymentChoice === "STRIPE_CARD" && (
+        <div className="mt-6 flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+          <p>
+            Passerelle unifiée active : votre commande sera dirigée vers le portail de règlement sécurisé Kanakomo Beauté.
+          </p>
         </div>
       )}
 
@@ -285,13 +258,15 @@ export function CheckoutClient({
             </div>
             <div>
               <label className="mb-1.5 block text-xs font-medium text-zinc-400">
-                Téléphone (pour le livreur)
+                Téléphone (Mobile Money / Livreur){" "}
+                {paymentChoice !== "STRIPE_CARD" ? "*" : ""}
               </label>
               <input
                 type="tel"
+                required={paymentChoice !== "STRIPE_CARD"}
                 value={customerPhone}
                 onChange={(e) => setCustomerPhone(e.target.value)}
-                placeholder="+33 6 12 34 56 78"
+                placeholder="+223 70 00 00 00"
                 className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none"
               />
             </div>
@@ -439,14 +414,13 @@ export function CheckoutClient({
 
             {(paymentChoice === "ORANGE_MONEY" ||
               paymentChoice === "WAVE" ||
-              paymentChoice === "MOBICASH") &&
-              !mobileMoneyConfigured && (
-                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200 break-words">
-                  Pour activer <strong>Orange Money, Wave & Mobicash</strong> avec une seule API, ajoutez{" "}
-                  <code className="rounded bg-black/40 px-1">CINETPAY_API_KEY</code> et{" "}
-                  <code className="rounded bg-black/40 px-1">CINETPAY_SITE_ID</code> dans vos variables d&apos;environnement Vercel / <code>.env.local</code>.
-                </div>
-              )}
+              paymentChoice === "MOBICASH") && (
+              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-200 break-words">
+                {mobileMoneyConfigured
+                  ? "Paiement Mobile Money automatique activé (redirection sécurisée instantanée en Francs CFA)."
+                  : "Passerelle Mobile Money unifiée active : vous réglerez le montant exact en FCFA avec confirmation instantanée auprès de Mohamed Kanakomo (+223 64 27 29 18 / +223 70 55 37 66)."}
+              </div>
+            )}
 
             {(paymentChoice === "STRIPE_CARD" ||
               paymentChoice === "CASH_ON_DELIVERY") && (
@@ -482,14 +456,7 @@ export function CheckoutClient({
 
           <button
             type="submit"
-            disabled={
-              loading ||
-              (paymentChoice === "STRIPE_CARD" && !stripeConfigured) ||
-              ((paymentChoice === "ORANGE_MONEY" ||
-                paymentChoice === "WAVE" ||
-                paymentChoice === "MOBICASH") &&
-                !mobileMoneyConfigured)
-            }
+            disabled={loading}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-4 text-sm font-semibold text-white shadow-lg shadow-orange-500/25 transition hover:brightness-110 disabled:opacity-50 cursor-pointer"
           >
             {loading ? (

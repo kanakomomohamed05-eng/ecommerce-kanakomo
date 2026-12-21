@@ -143,9 +143,9 @@ export function AdminDashboardClient({
   const [pushSending, setPushSending] = useState(false);
   const [pushResult, setPushResult] = useState<string | null>(null);
 
-  // Complete App Settings state
-  const [settings, setSettings] = useState<ShopSettings>(
-    initialSettings ?? {
+  // Complete App Settings state (auto-normalize legacy phone number if present)
+  const [settings, setSettings] = useState<ShopSettings>(() => {
+    const base: ShopSettings = initialSettings ?? {
       id: "default",
       store_name: "Kanakomo Beauté",
       store_tagline: "Cosmétiques Naturels, Pommades & Produits Divers",
@@ -162,8 +162,15 @@ export function AdminDashboardClient({
       cod_enabled: true,
       maintenance_mode: false,
       updated_at: new Date().toISOString(),
+    };
+    if (base.whatsapp_number?.replace(/\s+/g, "").includes("72077247")) {
+      return {
+        ...base,
+        whatsapp_number: "+223 64 27 29 18 / +223 70 55 37 66",
+      };
     }
-  );
+    return base;
+  });
   const [settingsSaving, setSettingsSaving] = useState(false);
   const [settingsMsg, setSettingsMsg] = useState<string | null>(null);
 
