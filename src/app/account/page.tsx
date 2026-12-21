@@ -203,13 +203,45 @@ export default async function AccountPage() {
                     </div>
                     <div>
                       <p className="text-xs uppercase tracking-wider text-zinc-500">
-                        Total
+                        Total & Paiement
                       </p>
-                      <p className="text-sm font-bold text-white">
-                        {formatPrice(order.total_cents, order.currency)}
-                      </p>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <p className="text-sm font-bold text-white">
+                          {formatPrice(order.total_cents, order.currency)}
+                        </p>
+                        {order.payment_channel && (
+                          <span
+                            className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                              order.payment_channel === "WAVE"
+                                ? "border-sky-500/40 bg-sky-500/15 text-sky-300"
+                                : order.payment_channel === "ORANGE_MONEY"
+                                  ? "border-orange-500/40 bg-orange-500/15 text-orange-300"
+                                  : order.payment_channel === "MOBICASH"
+                                    ? "border-teal-500/40 bg-teal-500/15 text-teal-300"
+                                    : order.payment_channel === "CASH_ON_DELIVERY"
+                                      ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
+                                      : "border-amber-500/40 bg-amber-500/15 text-amber-300"
+                            }`}
+                          >
+                            {order.payment_channel === "CASH_ON_DELIVERY"
+                              ? "Livraison Cash"
+                              : order.payment_channel.replace("_", " ")}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {order.status === "pending" &&
+                        (order.payment_channel === "WAVE" ||
+                          order.payment_channel === "ORANGE_MONEY" ||
+                          order.payment_channel === "MOBICASH") && (
+                          <Link
+                            href={`/checkout/pay/${encodeURIComponent(order.order_number)}?channel=${encodeURIComponent(order.payment_channel)}&amount=${order.total_cents}&currency=${order.currency}`}
+                            className="inline-flex items-center gap-1 rounded-xl bg-sky-500 px-3 py-1.5 text-xs font-bold text-zinc-950 hover:bg-sky-400"
+                          >
+                            Payer via {order.payment_channel.replace("_", " ")}
+                          </Link>
+                        )}
                       <span
                         className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium ${statusMeta.className}`}
                       >

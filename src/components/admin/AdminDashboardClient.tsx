@@ -259,12 +259,19 @@ export function AdminDashboardClient({
   const [catDesc, setCatDesc] = useState("");
   const [catSaving, setCatSaving] = useState(false);
 
-  // KPIs & Analytics
+  // KPIs & Analytics (normalize XOF and USD back to EUR cents for mixed-currency accuracy)
+  const toEurCents = (amount: number, curr?: string) => {
+    const c = (curr || "EUR").toUpperCase();
+    if (c === "XOF") return Math.round((amount / 655.957) * 100);
+    if (c === "USD") return Math.round(amount / 1.08);
+    return amount;
+  };
+
   const paidRevenueCents = orders
     .filter((o) =>
       ["paid", "processing", "shipped", "delivered"].includes(o.status)
     )
-    .reduce((sum, o) => sum + o.total_cents, 0);
+    .reduce((sum, o) => sum + toEurCents(o.total_cents, o.currency), 0);
   const lowStockProducts = products.filter((p) => p.stock <= 5);
   const lowStockCount = lowStockProducts.length;
   const totalCatalogViews = products.reduce(
@@ -568,14 +575,49 @@ export function AdminDashboardClient({
       );
       if (targetOrder?.user_id) {
         const label = ORDER_STATUS_META[status]?.label || status;
+        const formatted = formatPrice(
+          targetOrder.total_cents,
+          targetOrder.currency || "XOF"
+        );
+        const channelLabel =
+          targetOrder.payment_channel === "WAVE"
+            ? "Wave"
+            : targetOrder.payment_channel === "ORANGE_MONEY"
+              ? "Orange Money"
+              : targetOrder.payment_channel === "MOBICASH"
+                ? "Mobicash"
+                : targetOrder.payment_channel === "CASH_ON_DELIVERY"
+                  ? "Paiement à la livraison"
+                  : "Carte";
+
         void supabase.from("shop_notifications").insert({
           audience: "user",
           user_id: targetOrder.user_id,
           kind: "order",
           title: `Commande ${targetOrder.order_number} : ${label}`,
-          body: `Le statut de votre commande a été mis à jour par Mohamed Kanakomo (${label}).`,
+          body:
+            status === "paid"
+              ? `Votre paiement ${channelLabel} de ${formatted} est confirmé par Mohamed Kanakomo !`
+              : `Le statut de votre commande a été mis à jour par Mohamed Kanakomo (${label}).`,
           url: "/account",
         });
+
+        if (status === "paid") {
+          const {
+            data: { user: adminUser },
+          } = await supabase.auth.getUser();
+          if (adminUser) {
+            void supabase.from("shop_messages").insert({
+              conversation_user_id: targetOrder.user_id,
+              sender_id: adminUser.id,
+              sender_name: "Mohamed Kanakomo",
+              sender_role: "admin",
+              message_type: "text",
+              content: `✅ Bonjour ${targetOrder.customer_name}, j'ai bien reçu et validé votre paiement ${channelLabel} de ${formatted} pour la commande ${targetOrder.order_number}. Votre colis est en préparation !`,
+              is_read: false,
+            });
+          }
+        }
       }
       router.refresh();
     }
@@ -1274,8 +1316,8 @@ export function AdminDashboardClient({
               <thead className="border-b border-white/10 bg-zinc-900/80 text-xs uppercase text-zinc-400">
                 <tr>
                   <th className="px-5 py-3.5">N° Commande</th>
-                  <th className="px-5 py-3.5">Client</th>
-                  <th className="px-5 py-3.5">Date</th>
+                  <th className="px-5 py-3.5">Client & Tél</th>
+                  <th className="px-5 py-3.5">Paiement</th>
                   <th className="px-5 py-3.5">Total</th>
                   <th className="px-5 py-3.5">Statut</th>
                   <th className="px-5 py-3.5">Suivi colis</th>
@@ -1288,10 +1330,20 @@ export function AdminDashboardClient({
                     carrier: "Colissimo",
                     number: "",
                   };
+                  const channel =
+                    order.payment_channel ||
+                    (order.payment_provider === "cod"
+                      ? "CASH_ON_DELIVERY"
+                      : "STRIPE_CARD");
                   return (
                     <tr key={order.id} className="hover:bg-white/[0.02]">
-                      <td className="px-5 py-4 font-mono text-xs font-semibold text-white">
-                        {order.order_number}
+                      <td className="px-5 py-4">
+                        <p className="font-mono text-xs font-semibold text-white">
+                          {order.order_number}
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-zinc-500">
+                          {formatDate(order.created_at)}
+                        </p>
                       </td>
                       <td className="px-5 py-4">
                         <p className="font-medium text-white">
@@ -1300,9 +1352,32 @@ export function AdminDashboardClient({
                         <p className="text-xs text-zinc-400">
                           {order.customer_email}
                         </p>
+                        {order.customer_phone && (
+                          <p className="mt-0.5 font-mono text-xs font-semibold text-emerald-400">
+                            {order.customer_phone}
+                          </p>
+                        )}
                       </td>
-                      <td className="px-5 py-4 text-xs text-zinc-400">
-                        {formatDate(order.created_at)}
+                      <td className="px-5 py-4">
+                        <span
+                          className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
+                            channel === "WAVE"
+                              ? "border-sky-500/40 bg-sky-500/15 text-sky-300"
+                              : channel === "ORANGE_MONEY"
+                                ? "border-orange-500/40 bg-orange-500/15 text-orange-300"
+                                : channel === "MOBICASH"
+                                  ? "border-teal-500/40 bg-teal-500/15 text-teal-300"
+                                  : channel === "CASH_ON_DELIVERY"
+                                    ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
+                                    : "border-amber-500/40 bg-amber-500/15 text-amber-300"
+                          }`}
+                        >
+                          {channel === "CASH_ON_DELIVERY"
+                            ? "LIVRAISON CASH"
+                            : channel === "STRIPE_CARD"
+                              ? "CARTE"
+                              : channel.replace("_", " ")}
+                        </span>
                       </td>
                       <td className="px-5 py-4 font-semibold text-white">
                         {formatPrice(order.total_cents, order.currency)}
@@ -1313,22 +1388,37 @@ export function AdminDashboardClient({
                         )}
                       </td>
                       <td className="px-5 py-4">
-                        <select
-                          value={order.status}
-                          onChange={(e) =>
-                            handleOrderStatusChange(
-                              order.id,
-                              e.target.value as OrderStatus
-                            )
-                          }
-                          className="rounded-lg border border-white/10 bg-zinc-950 px-3 py-1.5 text-xs font-medium text-white focus:border-orange-500 focus:outline-none"
-                        >
-                          {Object.entries(ORDER_STATUS_META).map(([key, meta]) => (
-                            <option key={key} value={key}>
-                              {meta.label}
-                            </option>
-                          ))}
-                        </select>
+                        <div className="flex flex-col gap-1.5">
+                          <select
+                            value={order.status}
+                            onChange={(e) =>
+                              handleOrderStatusChange(
+                                order.id,
+                                e.target.value as OrderStatus
+                              )
+                            }
+                            className="rounded-lg border border-white/10 bg-zinc-950 px-3 py-1.5 text-xs font-medium text-white focus:border-orange-500 focus:outline-none"
+                          >
+                            {Object.entries(ORDER_STATUS_META).map(([key, meta]) => (
+                              <option key={key} value={key}>
+                                {meta.label}
+                              </option>
+                            ))}
+                          </select>
+                          {(order.status === "pending" ||
+                            order.status === "processing") && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void handleOrderStatusChange(order.id, "paid")
+                              }
+                              className="inline-flex items-center justify-center gap-1 rounded-lg bg-emerald-500/20 px-2.5 py-1 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500 hover:text-zinc-950 transition cursor-pointer"
+                            >
+                              <Check className="h-3 w-3" />
+                              Valider reçu {channel === "WAVE" ? "Wave" : ""}
+                            </button>
+                          )}
+                        </div>
                       </td>
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-1.5">
