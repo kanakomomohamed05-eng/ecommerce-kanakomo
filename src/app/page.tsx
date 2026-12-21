@@ -98,10 +98,7 @@ export default async function HomePage() {
           <div className="min-w-0 lg:col-span-5">
             <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-zinc-900/80 p-3 shadow-2xl">
               <img
-                src={
-                  heroProduct?.image_url ||
-                  "https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?auto=format&fit=crop&w=1000&q=80"
-                }
+                src={heroProduct?.image_url || "/luxebeaute.webp"}
                 alt={heroProduct?.name || "Pommade Royale au Beurre de Karité"}
                 className="aspect-[4/3] w-full rounded-2xl object-cover"
               />
