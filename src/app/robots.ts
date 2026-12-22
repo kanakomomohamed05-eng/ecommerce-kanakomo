@@ -12,6 +12,7 @@ const PRIVATE_PATHS = [
   "/login",
   "/register",
   "/forgot-password",
+  "/reset-password",
   "/chat",
 ];
 

@@ -15,6 +15,7 @@ import { createClient, getAuthContext } from "@/lib/supabase/server";
 import { formatDate, formatPrice, ORDER_STATUS_META } from "@/lib/format";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { ProfileEditor } from "@/components/account/ProfileEditor";
+import { PasswordEditor } from "@/components/account/PasswordEditor";
 import type { ShopOrder, ShopProfile } from "@/types/shop";
 
 export const metadata = {
@@ -130,8 +131,8 @@ export default async function AccountPage() {
         </Link>
       </div>
 
-      {/* Editable User Profile */}
-      <div className="mt-6">
+      {/* Editable User Profile & Password */}
+      <div className="mt-6 space-y-4">
         <ProfileEditor
           userId={user.id}
           email={user.email || ""}
@@ -144,6 +145,7 @@ export default async function AccountPage() {
             profile?.country || user.user_metadata?.country || "Mali"
           }
         />
+        <PasswordEditor />
       </div>
 
       <section className="mt-10">
