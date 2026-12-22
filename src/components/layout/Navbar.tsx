@@ -10,7 +10,6 @@ import {
   Search,
   Menu,
   X,
-  Sparkles,
   Heart,
   MessageCircle,
 } from "lucide-react";
@@ -32,6 +31,7 @@ const NAV_LINKS = [
   { href: "/products?category=cheveux-huiles", label: "Cheveux" },
   { href: "/products?category=parfums-brumes", label: "Parfums" },
   { href: "/products?category=divers-bien-etre", label: "Divers" },
+  { href: "/guides", label: "Guides" },
 ];
 
 export function Navbar({ userEmail, isAdmin }: NavbarProps) {
@@ -57,9 +57,13 @@ export function Navbar({ userEmail, isAdmin }: NavbarProps) {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:px-8">
         {/* Brand */}
         <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 via-orange-500 to-rose-500 text-white shadow-lg shadow-orange-500/25 transition group-hover:scale-105">
-            <Sparkles className="h-5 w-5" />
-          </span>
+          <img
+            src="/icon-192.png"
+            alt="Kanakomo Beauté"
+            width={36}
+            height={36}
+            className="h-9 w-9 rounded-xl object-cover ring-1 ring-amber-500/40 shadow-lg shadow-orange-500/20 transition group-hover:scale-105"
+          />
           <span className="text-base sm:text-lg font-bold tracking-tight text-white">
             Kanakomo<span className="text-amber-400">Beauté</span>
           </span>

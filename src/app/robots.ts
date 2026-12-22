@@ -21,7 +21,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/products", "/contact", "/legal/", "/llms.txt", "/llms-full.txt"],
+        allow: ["/", "/products", "/guides", "/contact", "/legal/", "/llms.txt", "/llms-full.txt"],
         disallow: PRIVATE_PATHS,
       },
       {
@@ -49,7 +49,7 @@ export default function robots(): MetadataRoute.Robots {
           "Applebot-Extended",
           "Meta-ExternalAgent",
         ],
-        allow: ["/", "/products", "/contact", "/llms.txt", "/llms-full.txt"],
+        allow: ["/", "/products", "/guides", "/contact", "/llms.txt", "/llms-full.txt"],
         disallow: PRIVATE_PATHS,
       },
     ],

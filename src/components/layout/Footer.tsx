@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Sparkles, ShieldCheck, Truck, Headphones } from "lucide-react";
+import { ShieldCheck, Truck, Headphones } from "lucide-react";
 
 export function Footer() {
   return (
@@ -50,9 +50,13 @@ export function Footer() {
         <div className="grid gap-8 py-10 md:grid-cols-4">
           <div className="md:col-span-2">
             <Link href="/" className="inline-flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 via-orange-500 to-rose-500 text-white">
-                <Sparkles className="h-4 w-4" />
-              </span>
+              <img
+                src="/icon-192.png"
+                alt="Kanakomo Beauté"
+                width={32}
+                height={32}
+                className="h-8 w-8 rounded-xl object-cover ring-1 ring-amber-500/40"
+              />
               <span className="text-base font-bold text-white">
                 Kanakomo<span className="text-amber-400">Beauté</span>
               </span>
@@ -130,6 +134,11 @@ export function Footer() {
               <li>
                 <Link href="/register" className="hover:text-white">
                   Créer un compte
+                </Link>
+              </li>
+              <li>
+                <Link href="/guides" className="hover:text-white">
+                  Guides Beauté & Conseils
                 </Link>
               </li>
               <li>

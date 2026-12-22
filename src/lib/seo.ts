@@ -84,7 +84,9 @@ export function buildOrganizationJsonLd() {
     url: SITE_URL,
     logo: {
       "@type": "ImageObject",
-      url: DEFAULT_OG_IMAGE,
+      url: `${SITE_URL}/icon-pommade.png`,
+      width: 512,
+      height: 512,
     },
     image: DEFAULT_OG_IMAGE,
     description: SITE_DESCRIPTION,

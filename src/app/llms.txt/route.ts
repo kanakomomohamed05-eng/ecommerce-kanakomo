@@ -9,6 +9,7 @@ import {
   SITE_URL,
 } from "@/lib/seo";
 import { formatPrice } from "@/lib/format";
+import { BEAUTY_GUIDES } from "@/lib/guides";
 
 export const revalidate = 3600;
 
@@ -29,6 +30,7 @@ export async function GET() {
     "## Pages principales",
     `- [Accueil](${SITE_URL}/): Présentation, rayons et meilleures ventes`,
     `- [Boutique / Catalogue complet](${SITE_URL}/products): Tous les cosmétiques, pommades, parfums et produits divers`,
+    `- [Guides Beauté & Conseils](${SITE_URL}/guides): Articles experts sur le beurre de karité, soins visage, huiles capillaires et parfums`,
     `- [Contact & WhatsApp direct](${SITE_URL}/contact): Service client 7j/7`,
     `- [Catalogue détaillé pour moteurs IA](${SITE_URL}/llms-full.txt): Liste exhaustive des produits avec prix et disponibilités`,
     `- [Plan du site XML](${SITE_URL}/sitemap.xml): Sitemap complet`,
@@ -80,6 +82,12 @@ export async function GET() {
       // Fallback to static info if Supabase is temporarily unreachable
     }
   }
+
+  lines.push("## Guides Beauté & Conseils");
+  for (const g of BEAUTY_GUIDES) {
+    lines.push(`- [${g.title}](${SITE_URL}/guides/${g.slug}): ${g.excerpt}`);
+  }
+  lines.push("");
 
   lines.push("## Questions fréquentes (FAQ)");
   for (const faq of HOME_FAQS) {
