@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import { AuthForm } from "@/components/auth/AuthForm";
 
 export const metadata = {
-  title: "Connexion — Kanakomo Beauté",
+  title: "Connexion",
+  robots: { index: false, follow: false },
 };
 
 export default function LoginPage() {

@@ -1,5 +1,12 @@
-export const metadata = {
-  title: "Mentions Légales — Kanakomo Beauté",
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Mentions Légales",
+  description:
+    "Mentions légales de la boutique en ligne Kanakomo Beauté & Divers : éditeur, coordonnées, hébergement et propriété intellectuelle.",
+  alternates: {
+    canonical: "/legal/mentions-legales",
+  },
 };
 
 export default function MentionsLegalesPage() {

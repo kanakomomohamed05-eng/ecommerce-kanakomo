@@ -18,7 +18,8 @@ import { WhatsAppChatClient } from "@/components/chat/WhatsAppChatClient";
 import type { ShopMessage, ShopStatus } from "@/types/shop";
 
 export const metadata = {
-  title: "WhatsApp Direct & Statuts 24h — Kanakomo Beauté",
+  title: "WhatsApp Direct & Statuts 24h",
+  robots: { index: false, follow: false },
 };
 
 export interface ChatProductOption {

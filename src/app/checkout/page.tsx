@@ -3,7 +3,8 @@ import { isStripeConfigured } from "@/lib/stripe";
 import { CheckoutClient } from "@/components/checkout/CheckoutClient";
 
 export const metadata = {
-  title: "Paiement — Kanakomo Beauté",
+  title: "Paiement Sécurisé",
+  robots: { index: false, follow: false },
 };
 
 export default async function CheckoutPage() {

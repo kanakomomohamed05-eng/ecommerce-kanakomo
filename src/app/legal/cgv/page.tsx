@@ -1,5 +1,12 @@
-export const metadata = {
-  title: "Conditions Générales de Vente (CGV) — Kanakomo Beauté",
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Conditions Générales de Vente (CGV)",
+  description:
+    "Conditions Générales de Vente de la boutique en ligne Kanakomo Beauté : prix, moyens de paiement sécurisés, délais de livraison 24/48h et droit de rétractation 30 jours.",
+  alternates: {
+    canonical: "/legal/cgv",
+  },
 };
 
 export default function CGVPage() {

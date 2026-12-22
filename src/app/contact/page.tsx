@@ -1,17 +1,46 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { MessageCircle, Mail, Phone, ShieldCheck } from "lucide-react";
 import { getAuthContext } from "@/lib/supabase/server";
 import { ContactForm } from "@/components/contact/ContactForm";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { SITE_EMAIL, SITE_NAME, SITE_URL, buildBreadcrumbJsonLd } from "@/lib/seo";
 
-export const metadata = {
-  title: "Contacter Mohamed Kanakomo — Kanakomo Beauté",
+export const metadata: Metadata = {
+  title: "Contacter Mohamed Kanakomo",
+  description:
+    "Contactez Kanakomo Beauté 7j/7 par téléphone, WhatsApp (+223 64 27 29 18 / +223 70 55 37 66) ou formulaire direct pour vos commandes de cosmétiques, pommades et produits divers.",
+  alternates: {
+    canonical: "/contact",
+  },
 };
 
 export default async function ContactPage() {
   const { user } = await getAuthContext();
 
+  const contactPageJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    name: `Contacter ${SITE_NAME}`,
+    url: `${SITE_URL}/contact`,
+    mainEntity: {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: SITE_NAME,
+      email: SITE_EMAIL,
+      telephone: "+22364272918",
+    },
+  };
+
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
+      <JsonLd data={contactPageJsonLd} />
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Accueil", url: "/" },
+          { name: "Contact", url: "/contact" },
+        ])}
+      />
       <div className="text-center max-w-2xl mx-auto">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-300">
           <ShieldCheck className="h-3.5 w-3.5" />

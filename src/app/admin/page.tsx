@@ -19,7 +19,8 @@ import type {
 } from "@/types/shop";
 
 export const metadata = {
-  title: "Administration — Kanakomo Beauté",
+  title: "Administration",
+  robots: { index: false, follow: false },
 };
 
 export default async function AdminPage() {

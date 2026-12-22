@@ -1,16 +1,58 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/seo";
+
+const PRIVATE_PATHS = [
+  "/admin",
+  "/account",
+  "/api/",
+  "/auth/",
+  "/checkout",
+  "/cart",
+  "/wishlist",
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/chat",
+];
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl =
-    process.env.NEXT_PUBLIC_APP_URL ||
-    "https://www.luxebeaute-diverscosmetique-kanakomo.com";
-
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-      disallow: ["/admin", "/account", "/api/"],
-    },
-    sitemap: `${baseUrl}/sitemap.xml`,
+    rules: [
+      {
+        userAgent: "*",
+        allow: ["/", "/products", "/contact", "/legal/", "/llms.txt", "/llms-full.txt"],
+        disallow: PRIVATE_PATHS,
+      },
+      {
+        userAgent: [
+          "Googlebot",
+          "Googlebot-Image",
+          "Bingbot",
+          "DuckDuckBot",
+          "Applebot",
+          "YandexBot",
+          "Baiduspider",
+        ],
+        allow: "/",
+        disallow: PRIVATE_PATHS,
+      },
+      {
+        userAgent: [
+          "GPTBot",
+          "OAI-SearchBot",
+          "ChatGPT-User",
+          "PerplexityBot",
+          "ClaudeBot",
+          "Claude-Web",
+          "Google-Extended",
+          "Applebot-Extended",
+          "Meta-ExternalAgent",
+        ],
+        allow: ["/", "/products", "/contact", "/llms.txt", "/llms-full.txt"],
+        disallow: PRIVATE_PATHS,
+      },
+    ],
+    sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL,
   };
 }

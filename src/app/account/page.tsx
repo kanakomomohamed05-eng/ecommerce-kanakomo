@@ -18,7 +18,8 @@ import { ProfileEditor } from "@/components/account/ProfileEditor";
 import type { ShopOrder, ShopProfile } from "@/types/shop";
 
 export const metadata = {
-  title: "Mon Compte — Kanakomo Beauté",
+  title: "Mon Compte",
+  robots: { index: false, follow: false },
 };
 
 export default async function AccountPage() {

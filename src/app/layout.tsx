@@ -9,53 +9,115 @@ import { CartDrawer } from "@/components/cart/CartDrawer";
 import { PromoTopBar } from "@/components/ads/PromoTopBar";
 import { FloatingWhatsAppButton } from "@/components/chat/FloatingWhatsAppButton";
 import { PushNotificationPrompt } from "@/components/notifications/PushNotificationPrompt";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { createClient, getAuthContext } from "@/lib/supabase/server";
+import {
+  DEFAULT_OG_IMAGE,
+  SITE_DESCRIPTION,
+  SITE_KEYWORDS,
+  SITE_NAME,
+  SITE_TAGLINE,
+  SITE_URL,
+  buildOrganizationJsonLd,
+  buildWebSiteJsonLd,
+} from "@/lib/seo";
 import type { ShopAd } from "@/types/shop";
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#09090b",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
+    { media: "(prefers-color-scheme: light)", color: "#09090b" },
+  ],
 };
 
-const SITE_URL =
-  process.env.NEXT_PUBLIC_APP_URL ||
-  "https://www.luxebeaute-diverscosmetique-kanakomo.com";
+const verificationOther: Record<string, string> = {};
+if (process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION) {
+  verificationOther["msvalidate.01"] =
+    process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION;
+}
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
   title: {
-    default: "Kanakomo Beauté — Cosmétiques, Pommades & Produits Divers",
-    template: "%s | Kanakomo Beauté",
+    default: `${SITE_NAME} — ${SITE_TAGLINE}`,
+    template: `%s | ${SITE_NAME}`,
   },
-  description:
-    "Pommades au beurre de karité pur, soins visage & cheveux, parfums orientaux, savons noirs et produits divers. Paiement à la livraison, carte bancaire, Orange Money, Wave & Mobicash.",
+  description: SITE_DESCRIPTION,
+  keywords: SITE_KEYWORDS,
+  authors: [{ name: "Mohamed Kanakomo", url: SITE_URL }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  category: "shopping",
+  referrer: "origin-when-cross-origin",
   alternates: {
     canonical: "/",
+    languages: {
+      fr: "/",
+      "fr-FR": "/",
+      "fr-ML": "/",
+      "x-default": "/",
+    },
+  },
+  robots: {
+    index: true,
+    follow: true,
+    nocache: false,
+    googleBot: {
+      index: true,
+      follow: true,
+      noimageindex: false,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
   },
   openGraph: {
     type: "website",
     locale: "fr_FR",
     url: SITE_URL,
-    siteName: "Kanakomo Beauté",
-    title: "Kanakomo Beauté — Cosmétiques, Pommades & Produits Divers",
-    description:
-      "Cosmétiques naturels, pommades au beurre de karité, parfums orientaux et produits divers. Livraison rapide & Paiement à la livraison, Carte bancaire, Orange Money, Wave.",
+    siteName: SITE_NAME,
+    title: `${SITE_NAME} — ${SITE_TAGLINE}`,
+    description: SITE_DESCRIPTION,
+    images: [
+      {
+        url: DEFAULT_OG_IMAGE,
+        width: 1200,
+        height: 630,
+        alt: `${SITE_NAME} — Cosmétiques naturels, pommades au beurre de karité et produits divers`,
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kanakomo Beauté — Cosmétiques, Pommades & Produits Divers",
+    title: `${SITE_NAME} — ${SITE_TAGLINE}`,
     description:
-      "Pommades au beurre de karité pur, soins visage & cheveux, parfums orientaux & produits divers.",
+      "Pommades au beurre de karité pur, soins visage & cheveux, parfums orientaux & produits divers. Livraison rapide 24/48h.",
+    images: [DEFAULT_OG_IMAGE],
+  },
+  verification: {
+    ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+      ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+      : {}),
+    ...(process.env.NEXT_PUBLIC_YANDEX_VERIFICATION
+      ? { yandex: process.env.NEXT_PUBLIC_YANDEX_VERIFICATION }
+      : {}),
+    ...(Object.keys(verificationOther).length > 0
+      ? { other: verificationOther }
+      : {}),
   },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Kanakomo Beauté",
+    title: SITE_NAME,
   },
   formatDetection: {
     telephone: false,
+    email: false,
+    address: false,
   },
 };
 
@@ -82,6 +144,8 @@ export default async function RootLayout({
   return (
     <html lang="fr" className="h-full antialiased overflow-x-hidden">
       <body className="min-h-dvh flex flex-col bg-zinc-950 text-zinc-100 overflow-x-hidden">
+        <JsonLd data={buildOrganizationJsonLd()} />
+        <JsonLd data={buildWebSiteJsonLd()} />
         <CurrencyProvider>
           <WishlistProvider userId={user?.id ?? null}>
             <CartProvider>

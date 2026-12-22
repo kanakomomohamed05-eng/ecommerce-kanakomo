@@ -1,9 +1,15 @@
 import Link from "next/link";
-import { ArrowRight, Sparkles, Leaf, ShieldCheck, Heart } from "lucide-react";
+import { ArrowRight, Sparkles, Leaf, ShieldCheck, Heart, HelpCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { ProductCard } from "@/components/products/ProductCard";
 import { AdBanner } from "@/components/ads/AdBanner";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { formatPrice } from "@/lib/format";
+import {
+  HOME_FAQS,
+  buildFaqJsonLd,
+  buildItemListJsonLd,
+} from "@/lib/seo";
 import type { ShopAd, ShopCategory, ShopProduct } from "@/types/shop";
 
 export default async function HomePage() {
@@ -40,6 +46,16 @@ export default async function HomePage() {
 
   return (
     <div>
+      {featuredProducts.length > 0 && (
+        <JsonLd
+          data={buildItemListJsonLd(
+            "Nos incontournables Kanakomo Beauté",
+            featuredProducts
+          )}
+        />
+      )}
+      <JsonLd data={buildFaqJsonLd(HOME_FAQS)} />
+
       {/* Hero Section */}
       <section className="relative overflow-hidden border-b border-white/10">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(245,158,11,0.22),_rgba(244,63,94,0.08)_40%,_transparent_65%)]" />
@@ -100,6 +116,9 @@ export default async function HomePage() {
               <img
                 src={heroProduct?.image_url || "/luxebeaute.webp"}
                 alt={heroProduct?.name || "Pommade Royale au Beurre de Karité"}
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
                 className="aspect-[4/3] w-full rounded-2xl object-cover"
               />
               <div className="mt-4 flex items-center justify-between gap-3 px-2 pb-2">
@@ -242,6 +261,38 @@ export default async function HomePage() {
                 Créer mon compte
               </Link>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SEO & GEO FAQ Section */}
+      <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+        <div className="border-t border-white/10 pt-12">
+          <div className="max-w-2xl">
+            <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-400">
+              <HelpCircle className="h-3.5 w-3.5" />
+              Questions Fréquentes
+            </p>
+            <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              Tout savoir sur Kanakomo Beauté
+            </h2>
+          </div>
+
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+            {HOME_FAQS.map((faq) => (
+              <details
+                key={faq.question}
+                className="group rounded-2xl border border-white/10 bg-zinc-900/50 p-5 open:border-amber-500/30"
+              >
+                <summary className="cursor-pointer list-none text-sm font-semibold text-white flex items-center justify-between gap-3">
+                  <span>{faq.question}</span>
+                  <span className="text-amber-400 transition group-open:rotate-45">+</span>
+                </summary>
+                <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+                  {faq.answer}
+                </p>
+              </details>
+            ))}
           </div>
         </div>
       </section>

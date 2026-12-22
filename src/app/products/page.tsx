@@ -1,13 +1,19 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { ProductCard } from "@/components/products/ProductCard";
 import { AdBanner } from "@/components/ads/AdBanner";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  DEFAULT_OG_IMAGE,
+  SITE_NAME,
+  SITE_URL,
+  buildBreadcrumbJsonLd,
+  buildItemListJsonLd,
+  toAbsoluteUrl,
+} from "@/lib/seo";
 import type { ShopAd, ShopCategory, ShopProduct } from "@/types/shop";
-
-export const metadata = {
-  title: "Boutique Cosmétiques, Pommades & Divers — Kanakomo Beauté",
-};
 
 interface ProductsPageProps {
   searchParams: Promise<{
@@ -15,6 +21,66 @@ interface ProductsPageProps {
     q?: string;
     sort?: string;
   }>;
+}
+
+export async function generateMetadata({
+  searchParams,
+}: ProductsPageProps): Promise<Metadata> {
+  const params = await searchParams;
+  const activeCategorySlug = params.category || "";
+  const query = (params.q || "").trim();
+  const sort = params.sort || "";
+
+  let title = "Boutique Cosmétiques, Pommades & Produits Divers";
+  let description =
+    "Explorez le catalogue Kanakomo Beauté : pommades au beurre de karité pur, soins visage, huiles capillaires, parfums orientaux et produits divers. Livraison rapide 24/48h.";
+  let canonical = "/products";
+  let ogImage = DEFAULT_OG_IMAGE;
+
+  if (activeCategorySlug) {
+    const supabase = await createClient();
+    const { data: cat } = await supabase
+      .from("shop_categories")
+      .select("name, slug, description, image_url")
+      .eq("slug", activeCategorySlug)
+      .maybeSingle();
+
+    if (cat) {
+      title = `${cat.name} — Boutique Cosmétiques & Soins`;
+      description =
+        cat.description ||
+        `Découvrez notre sélection ${cat.name} chez ${SITE_NAME}. Livraison rapide et paiement sécurisé (Orange Money, Wave, Mobicash, Carte Bancaire).`;
+      canonical = `/products?category=${cat.slug}`;
+      if (cat.image_url) ogImage = toAbsoluteUrl(cat.image_url);
+    }
+  }
+
+  if (query) {
+    title = `Recherche « ${query} »`;
+  }
+
+  const shouldNoIndex = Boolean(query || sort);
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical,
+    },
+    ...(shouldNoIndex ? { robots: { index: false, follow: true } } : {}),
+    openGraph: {
+      title: `${title} | ${SITE_NAME}`,
+      description,
+      url: `${SITE_URL}${canonical}`,
+      images: [{ url: ogImage, alt: title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | ${SITE_NAME}`,
+      description,
+      images: [ogImage],
+    },
+  };
 }
 
 export default async function ProductsPage({ searchParams }: ProductsPageProps) {
@@ -87,8 +153,32 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
     return qs ? `/products?${qs}` : "/products";
   };
 
+  const breadcrumbItems = [
+    { name: "Accueil", url: "/" },
+    { name: "Catalogue", url: "/products" },
+    ...(activeCategory
+      ? [
+          {
+            name: activeCategory.name,
+            url: `/products?category=${activeCategory.slug}`,
+          },
+        ]
+      : []),
+  ];
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <JsonLd data={buildBreadcrumbJsonLd(breadcrumbItems)} />
+      {products.length > 0 && (
+        <JsonLd
+          data={buildItemListJsonLd(
+            activeCategory
+              ? `${activeCategory.name} — ${SITE_NAME}`
+              : `Catalogue ${SITE_NAME}`,
+            products
+          )}
+        />
+      )}
       {/* Header */}
       <div className="flex flex-col gap-4 border-b border-white/10 pb-8 md:flex-row md:items-end md:justify-between">
         <div>

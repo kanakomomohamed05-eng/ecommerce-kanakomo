@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
@@ -5,10 +6,85 @@ import { createClient, getAuthContext } from "@/lib/supabase/server";
 import { ProductDetailClient } from "@/components/products/ProductDetailClient";
 import { ReviewSection } from "@/components/products/ReviewSection";
 import { ProductCard } from "@/components/products/ProductCard";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { formatPrice } from "@/lib/format";
+import {
+  SITE_NAME,
+  SITE_URL,
+  buildBreadcrumbJsonLd,
+  buildProductJsonLd,
+  toAbsoluteUrl,
+} from "@/lib/seo";
 import type { ShopProduct, ShopReview } from "@/types/shop";
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
+}
+
+export async function generateMetadata({
+  params,
+}: ProductPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const supabase = await createClient();
+
+  const { data: productData } = await supabase
+    .from("shop_products")
+    .select("*, category:shop_categories(name, slug)")
+    .eq("slug", slug)
+    .maybeSingle();
+
+  if (!productData) {
+    return {
+      title: "Produit introuvable",
+      robots: { index: false, follow: false },
+    };
+  }
+
+  const product = productData as ShopProduct;
+  const priceLabel = formatPrice(product.price_cents, product.currency);
+  const title = product.brand
+    ? `${product.name} — ${product.brand}`
+    : product.name;
+  const description = `${product.short_description || product.description.slice(0, 140)} • ${priceLabel}. Livraison rapide 24/48h & paiement sécurisé chez ${SITE_NAME}.`;
+  const canonicalPath = `/products/${product.slug}`;
+  const ogImages = [
+    toAbsoluteUrl(product.image_url),
+    ...(product.gallery_urls ?? []).slice(0, 3).map((u) => toAbsoluteUrl(u)),
+  ].map((url) => ({
+    url,
+    alt: product.name,
+  }));
+
+  return {
+    title,
+    description,
+    keywords: [
+      product.name,
+      product.brand,
+      product.category?.name ?? "Cosmétiques",
+      SITE_NAME,
+      "achat en ligne",
+      "livraison rapide",
+    ].filter(Boolean),
+    alternates: {
+      canonical: canonicalPath,
+    },
+    openGraph: {
+      type: "website",
+      locale: "fr_FR",
+      url: `${SITE_URL}${canonicalPath}`,
+      siteName: SITE_NAME,
+      title: `${title} | ${SITE_NAME}`,
+      description,
+      images: ogImages,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} — ${priceLabel}`,
+      description,
+      images: [toAbsoluteUrl(product.image_url)],
+    },
+  };
 }
 
 export default async function ProductPage({ params }: ProductPageProps) {
@@ -52,8 +128,24 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const reviews = (reviewsData ?? []) as ShopReview[];
   const related = (relatedData ?? []) as ShopProduct[];
 
+  const breadcrumbItems = [
+    { name: "Accueil", url: "/" },
+    { name: "Catalogue", url: "/products" },
+    ...(product.category
+      ? [
+          {
+            name: product.category.name,
+            url: `/products?category=${product.category.slug}`,
+          },
+        ]
+      : []),
+    { name: product.name, url: `/products/${product.slug}` },
+  ];
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <JsonLd data={buildProductJsonLd(product, reviews)} />
+      <JsonLd data={buildBreadcrumbJsonLd(breadcrumbItems)} />
       {/* Breadcrumb */}
       <nav className="mb-8 flex flex-wrap items-center gap-1.5 text-xs text-zinc-400">
         <Link href="/" className="hover:text-white">
