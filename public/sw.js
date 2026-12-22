@@ -1,14 +1,37 @@
+const CACHE_NAME = "kanakomo-beaute-v1";
+
 self.addEventListener("install", () => {
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      )
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/auth/")) return;
+
+  if (event.request.mode === "navigate") {
+    event.respondWith(
+      fetch(event.request).catch(() => caches.match("/") || Response.error())
+    );
+  }
 });
 
 self.addEventListener("push", (event) => {
   let payload = {
-    title: "Kanakomo Beauté ✨",
+    title: "Kanakomo Beauté",
     body: "Découvrez nos nouvelles pommades, parfums et offres spéciales !",
     url: "/products",
   };
@@ -24,6 +47,8 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(payload.title, {
       body: payload.body,
+      icon: "/icon-192.png",
+      badge: "/icon-192.png",
       tag: "kanakomo-promo",
       renotify: true,
       data: { url: payload.url || "/products" },

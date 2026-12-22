@@ -12,10 +12,32 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: "fr",
     dir: "ltr",
     display: "standalone",
+    display_override: ["standalone", "minimal-ui"],
+    prefer_related_applications: false,
     background_color: "#09090b",
     theme_color: "#09090b",
     orientation: "portrait-primary",
     categories: ["shopping", "beauty", "lifestyle"],
+    shortcuts: [
+      {
+        name: "Boutique & Catalogue",
+        short_name: "Boutique",
+        url: "/products",
+        icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }],
+      },
+      {
+        name: "Pommades & Baumes",
+        short_name: "Pommades",
+        url: "/products?category=pommades-baumes",
+        icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }],
+      },
+      {
+        name: "WhatsApp Direct",
+        short_name: "WhatsApp",
+        url: "/chat",
+        icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }],
+      },
+    ],
     icons: [
       {
         src: "/icon-192.png",

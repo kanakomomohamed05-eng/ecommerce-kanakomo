@@ -21,7 +21,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/products", "/guides", "/contact", "/legal/", "/llms.txt", "/llms-full.txt"],
+        allow: ["/", "/products", "/guides", "/install", "/contact", "/legal/", "/llms.txt", "/llms-full.txt"],
         disallow: PRIVATE_PATHS,
       },
       {

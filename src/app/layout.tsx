@@ -10,6 +10,7 @@ import { CartDrawer } from "@/components/cart/CartDrawer";
 import { PromoTopBar } from "@/components/ads/PromoTopBar";
 import { FloatingWhatsAppButton } from "@/components/chat/FloatingWhatsAppButton";
 import { PushNotificationPrompt } from "@/components/notifications/PushNotificationPrompt";
+import { InstallAppBanner } from "@/components/pwa/InstallAppBanner";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { createClient, getAuthContext } from "@/lib/supabase/server";
 import {
@@ -175,6 +176,7 @@ export default async function RootLayout({
               <Navbar userEmail={user?.email ?? null} isAdmin={isAdmin} />
               <CartDrawer />
               <main className="flex-1">{children}</main>
+              <InstallAppBanner />
               <PushNotificationPrompt />
               <FloatingWhatsAppButton />
               <Footer />

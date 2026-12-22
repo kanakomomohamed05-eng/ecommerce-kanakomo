@@ -137,6 +137,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/install" className="font-medium text-amber-400 hover:text-amber-300">
+                  Installer l&apos;App (Android / Windows / iOS)
+                </Link>
+              </li>
+              <li>
                 <Link href="/guides" className="hover:text-white">
                   Guides Beauté & Conseils
                 </Link>

@@ -12,6 +12,7 @@ import {
   X,
   Heart,
   MessageCircle,
+  Download,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
@@ -112,6 +113,16 @@ export function Navbar({ userEmail, isAdmin }: NavbarProps) {
           </button>
 
           <NotificationBell />
+
+          <Link
+            href="/install"
+            aria-label="Installer l'application"
+            title="Installer l'App Android, Windows & iOS"
+            className="hidden lg:inline-flex h-10 items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/20"
+          >
+            <Download className="h-4 w-4" />
+            App
+          </Link>
 
           <Link
             href="/chat"
@@ -244,6 +255,13 @@ export function Navbar({ userEmail, isAdmin }: NavbarProps) {
                 ))}
               </div>
             </div>
+            <Link
+              href="/install"
+              onClick={() => setMobileOpen(false)}
+              className="rounded-xl px-3 py-3 text-sm font-semibold text-amber-400 hover:bg-amber-500/10"
+            >
+              Installer l&apos;App (Android, Windows &amp; iOS)
+            </Link>
             <Link
               href="/chat"
               onClick={() => setMobileOpen(false)}

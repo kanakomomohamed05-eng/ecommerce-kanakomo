@@ -31,6 +31,7 @@ export async function GET() {
     `- [Accueil](${SITE_URL}/): Présentation, rayons et meilleures ventes`,
     `- [Boutique / Catalogue complet](${SITE_URL}/products): Tous les cosmétiques, pommades, parfums et produits divers`,
     `- [Guides Beauté & Conseils](${SITE_URL}/guides): Articles experts sur le beurre de karité, soins visage, huiles capillaires et parfums`,
+    `- [Installer l'Application](${SITE_URL}/install): Installation 1 clic sur Android, Windows et iOS`,
     `- [Contact & WhatsApp direct](${SITE_URL}/contact): Service client 7j/7`,
     `- [Catalogue détaillé pour moteurs IA](${SITE_URL}/llms-full.txt): Liste exhaustive des produits avec prix et disponibilités`,
     `- [Plan du site XML](${SITE_URL}/sitemap.xml): Sitemap complet`,
