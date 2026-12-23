@@ -54,7 +54,7 @@ export function Navbar({ userEmail, isAdmin }: NavbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-zinc-950/90 pt-[env(safe-area-inset-top,0px)] backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-amber-500/20 bg-zinc-950/90 pt-[env(safe-area-inset-top,0px)] shadow-lg shadow-black/40 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:px-8">
         {/* Brand */}
         <Link href="/" className="flex items-center gap-2.5 group shrink-0">
@@ -260,7 +260,7 @@ export function Navbar({ userEmail, isAdmin }: NavbarProps) {
               onClick={() => setMobileOpen(false)}
               className="rounded-xl px-3 py-3 text-sm font-semibold text-amber-400 hover:bg-amber-500/10"
             >
-              Installer l&apos;App (Android, Windows &amp; iOS)
+              Installer l&apos;App (Android, iOS, Windows, Mac, Linux)
             </Link>
             <Link
               href="/chat"

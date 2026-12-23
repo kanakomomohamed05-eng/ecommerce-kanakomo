@@ -58,38 +58,38 @@ export default async function HomePage() {
 
       {/* Hero Section */}
       <section className="relative overflow-hidden border-b border-white/10">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(245,158,11,0.22),_rgba(244,63,94,0.08)_40%,_transparent_65%)]" />
+        <div className="luxe-glow pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(245,158,11,0.28),_rgba(244,63,94,0.1)_40%,_transparent_68%)]" />
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:gap-12 lg:py-24 lg:px-8">
-          <div className="min-w-0 lg:col-span-7">
-            <span className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-300">
-              <Sparkles className="h-3.5 w-3.5" />
+          <div className="luxe-fade-up min-w-0 lg:col-span-7">
+            <span className="inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-amber-500/15 px-3.5 py-1 text-xs font-semibold text-amber-200 shadow-lg shadow-amber-500/10">
+              <Sparkles className="h-3.5 w-3.5 text-amber-300" />
               Cosmétiques Naturels, Pommades & Produits Divers
             </span>
             <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
               Révélez votre éclat avec nos{" "}
-              <span className="bg-gradient-to-r from-amber-300 via-orange-400 to-rose-400 bg-clip-text text-transparent">
+              <span className="luxe-gold-text">
                 Pommades & Soins Beauté
               </span>
               .
             </h1>
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg">
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-zinc-300 sm:text-lg">
               Beurre de karité pur, baumes réparateurs, sérums éclat, huiles
               capillaires, parfums orientaux et produits divers sélectionnés
               avec exigence. Livraison rapide et paiement sécurisé par carte
-              bancaire ou prépayée.
+              bancaire, Orange Money, Wave, Mobicash ou à la livraison.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3 sm:gap-4">
               <Link
                 href="/products"
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-orange-500/25 transition hover:brightness-110"
+                className="luxe-btn-shine inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 px-6 py-3.5 text-sm font-bold text-white shadow-xl shadow-orange-500/30 transition hover:scale-[1.02] active:scale-[0.98]"
               >
                 Découvrir la boutique
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/products?category=pommades-baumes"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-zinc-900/80 px-6 py-3.5 text-sm font-semibold text-white transition hover:border-white/30 hover:bg-zinc-900"
+                className="inline-flex items-center gap-2 rounded-xl border border-amber-500/30 bg-zinc-900/80 px-6 py-3.5 text-sm font-semibold text-amber-100 backdrop-blur transition hover:border-amber-400/60 hover:bg-zinc-900"
               >
                 Voir les Pommades & Baumes
               </Link>
@@ -112,7 +112,7 @@ export default async function HomePage() {
           </div>
 
           <div className="min-w-0 lg:col-span-5">
-            <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-zinc-900/80 p-3 shadow-2xl">
+            <div className="luxe-float relative overflow-hidden rounded-3xl border border-amber-500/30 bg-zinc-900/85 p-3 shadow-2xl shadow-amber-500/15 ring-1 ring-white/10">
               <img
                 src={heroProduct?.image_url || "/luxebeaute.webp"}
                 alt={heroProduct?.name || "Pommade Royale au Beurre de Karité"}
@@ -163,12 +163,12 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-5">
           {categories.map((cat) => (
             <Link
               key={cat.id}
               href={`/products?category=${cat.slug}`}
-              className="group relative overflow-hidden rounded-2xl border border-white/10 bg-zinc-900 aspect-[4/3] flex flex-col justify-end p-5 transition hover:border-amber-500/50"
+              className="luxe-card group relative overflow-hidden rounded-2xl aspect-[4/3] flex flex-col justify-end p-4 sm:p-5"
             >
               {cat.image_url && (
                 <img

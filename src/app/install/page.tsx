@@ -4,16 +4,16 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { SITE_NAME, SITE_URL, buildBreadcrumbJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Installer l'Application (Android, Windows & iOS)",
+  title: "Installer l'Application (Android, Windows, iOS, macOS & Linux)",
   description:
-    "Téléchargez et installez l'application officielle Kanakomo Beauté en 1 clic sur Android, PC Windows et iPhone/iPad (iOS). Rapide, légère et gratuite.",
+    "Téléchargez et installez l'application officielle Kanakomo Beauté en 1 clic sur Android, PC Windows, iPhone/iPad (iOS), macOS et Linux. Rapide, légère et gratuite.",
   alternates: {
     canonical: "/install",
   },
   openGraph: {
-    title: `Installer l'Application ${SITE_NAME} — Android, Windows & iOS`,
+    title: `Installer l'Application ${SITE_NAME} — Android, Windows, iOS, macOS & Linux`,
     description:
-      "Installez Kanakomo Beauté sur Android, Windows et iOS pour commander vos pommades, cosmétiques et parfums en 1 clic.",
+      "Installez Kanakomo Beauté sur Android, Windows, iOS, macOS et Linux pour commander vos pommades, cosmétiques et parfums en 1 clic.",
     url: `${SITE_URL}/install`,
   },
 };
@@ -26,7 +26,7 @@ export default function InstallPage() {
     "@type": "SoftwareApplication",
     name: SITE_NAME,
     applicationCategory: "ShoppingApplication",
-    operatingSystem: "Android, Windows, iOS",
+    operatingSystem: "Android, Windows, iOS, macOS, Linux",
     url: `${SITE_URL}/install`,
     image: `${SITE_URL}/icon-pommade.png`,
     offers: {

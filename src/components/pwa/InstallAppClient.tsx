@@ -19,7 +19,7 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
-type DetectedPlatform = "android" | "ios" | "windows" | "other";
+type DetectedPlatform = "android" | "ios" | "windows" | "macos" | "linux" | "other";
 
 function detectPlatform(): DetectedPlatform {
   if (typeof navigator === "undefined") return "other";
@@ -27,6 +27,8 @@ function detectPlatform(): DetectedPlatform {
   if (/android/i.test(ua)) return "android";
   if (/iphone|ipad|ipod/i.test(ua)) return "ios";
   if (/windows/i.test(ua)) return "windows";
+  if (/macintosh|mac os x/i.test(ua)) return "macos";
+  if (/linux/i.test(ua)) return "linux";
   return "other";
 }
 
@@ -112,15 +114,15 @@ export function InstallAppClient({ apkUrl }: { apkUrl: string | null }) {
           <div className="flex-1">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-300">
               <Sparkles className="h-3.5 w-3.5" />
-              Application Officielle • Android, Windows &amp; iOS
+              Application Officielle • Android, Windows, iOS, macOS &amp; Linux
             </span>
             <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
               Installer Kanakomo Beauté
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-300">
               Installez notre application légère sur votre téléphone Android,
-              votre PC Windows ou votre iPhone/iPad pour commander en 1 clic,
-              suivre vos colis et recevoir nos promotions en direct.
+              iPhone/iPad, PC Windows, Mac (macOS) ou ordinateur Linux pour
+              commander en 1 clic, suivre vos colis et recevoir nos promotions.
             </p>
 
             <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -154,7 +156,11 @@ export function InstallAppClient({ apkUrl }: { apkUrl: string | null }) {
                       ? "iPhone / iPad"
                       : platform === "windows"
                         ? "Windows"
-                        : "Ordinateur / Mobile"}
+                        : platform === "macos"
+                          ? "macOS"
+                          : platform === "linux"
+                            ? "Linux"
+                            : "Ordinateur / Mobile"}
                   )
                 </span>
               )}
@@ -175,8 +181,8 @@ export function InstallAppClient({ apkUrl }: { apkUrl: string | null }) {
         </div>
       </div>
 
-      {/* 3 Platform Cards */}
-      <div className="grid gap-6 lg:grid-cols-3">
+      {/* 4 Platform Cards */}
+      <div className="grid gap-6 md:grid-cols-2">
         {/* Android */}
         <section
           className={`rounded-2xl border p-6 ${
@@ -301,6 +307,46 @@ export function InstallAppClient({ apkUrl }: { apkUrl: string | null }) {
           <p className="mt-4 rounded-xl border border-white/10 bg-zinc-950/60 p-3 text-xs text-zinc-400">
             L&apos;icône pot de pommade Kanakomo Beauté s&apos;ajoute sur votre
             écran d&apos;accueil iOS et s&apos;ouvre en plein écran.
+          </p>
+        </section>
+
+        {/* macOS & Linux */}
+        <section
+          className={`rounded-2xl border p-6 ${
+            platform === "macos" || platform === "linux"
+              ? "border-purple-500/50 bg-purple-500/10"
+              : "border-white/10 bg-zinc-900/60"
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-500/15 text-purple-300">
+              <Monitor className="h-5 w-5" />
+            </span>
+            <div>
+              <h2 className="text-lg font-bold text-white">macOS &amp; Linux</h2>
+              <p className="text-xs text-zinc-400">Safari Mac, Chrome, Brave, Edge</p>
+            </div>
+          </div>
+
+          <ol className="mt-5 space-y-2.5 text-sm text-zinc-300 list-decimal list-inside">
+            <li>
+              <strong>Sur macOS (Safari)</strong> : cliquez sur{" "}
+              <strong>Fichier → Ajouter au Dock</strong> dans la barre de menu.
+            </li>
+            <li>
+              <strong>Sur macOS / Linux (Chrome, Brave, Edge)</strong> : cliquez
+              sur le bouton <strong>Installer (1 clic)</strong> ci-dessus ou sur
+              l&apos;icône d&apos;installation dans la barre d&apos;adresse.
+            </li>
+            <li>
+              Lancez <strong>Kanakomo Beauté</strong> directement depuis votre
+              Dock Mac ou votre lanceur d&apos;applications Linux.
+            </li>
+          </ol>
+
+          <p className="mt-4 rounded-xl border border-white/10 bg-zinc-950/60 p-3 text-xs text-zinc-400">
+            Compatible 100 % avec MacBook, iMac, Ubuntu, Fedora, Debian et tous
+            les écrans Retina / 4K.
           </p>
         </section>
       </div>

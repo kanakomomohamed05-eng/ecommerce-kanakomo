@@ -138,7 +138,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/install" className="font-medium text-amber-400 hover:text-amber-300">
-                  Installer l&apos;App (Android / Windows / iOS)
+                  Installer l&apos;App (Android / iOS / Windows / Mac / Linux)
                 </Link>
               </li>
               <li>
