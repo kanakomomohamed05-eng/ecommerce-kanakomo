@@ -1,9 +1,12 @@
 import type { ShopProduct, ShopReview } from "@/types/shop";
 
-export const SITE_URL = (
-  process.env.NEXT_PUBLIC_APP_URL ||
-  "https://www.luxebeaute-diverscosmetique-kanakomo.com"
-).replace(/\/+$/, "");
+const CANONICAL_DOMAIN = "https://www.luxebeaute-diverscosmetique-kanakomo.com";
+const configuredUrl = (process.env.NEXT_PUBLIC_APP_URL || "").trim().replace(/\/+$/, "");
+
+export const SITE_URL =
+  configuredUrl && !/\.vercel\.app$/i.test(configuredUrl)
+    ? configuredUrl
+    : CANONICAL_DOMAIN;
 
 export const SITE_NAME = "Kanakomo Beauté";
 export const SITE_LEGAL_NAME = "Kanakomo Beauté & Divers";
