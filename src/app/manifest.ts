@@ -76,5 +76,13 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: "maskable",
       },
     ],
+    screenshots: [
+      {
+        src: "/luxebeaute.webp",
+        sizes: "1200x900",
+        type: "image/webp",
+        label: "Boutique Kanakomo Beauté — Pommades & Cosmétiques Naturels",
+      },
+    ],
   };
 }
