@@ -4,7 +4,7 @@ const CANONICAL_DOMAIN = "https://www.luxebeaute-diverscosmetique-kanakomo.com";
 const configuredUrl = (process.env.NEXT_PUBLIC_APP_URL || "").trim().replace(/\/+$/, "");
 
 export const SITE_URL =
-  configuredUrl && !/\.vercel\.app$/i.test(configuredUrl)
+  configuredUrl && !/\.(vercel|netlify)\.app$/i.test(configuredUrl)
     ? configuredUrl
     : CANONICAL_DOMAIN;
 
