@@ -115,6 +115,48 @@ export default async function ContactPage() {
           />
         </div>
       </div>
+
+      {/* Google Play Compliant Account & Data Deletion Policy */}
+      <section
+        id="suppression-compte"
+        className="mt-12 rounded-2xl border border-white/10 bg-zinc-900/60 p-6 sm:p-8"
+      >
+        <h2 className="text-lg font-bold text-white">
+          Suppression de compte et des données — Luxe Beauté Kanakomo
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-zinc-300">
+          Conformément aux règles Google Play et au RGPD, vous pouvez demander à
+          tout moment la suppression complète de votre compte{" "}
+          <strong>Luxe Beauté Kanakomo (Kanakomo Beauté)</strong> et de vos
+          données personnelles associées :
+        </p>
+        <ol className="mt-4 list-decimal list-inside space-y-1.5 text-sm text-zinc-300">
+          <li>
+            Envoyez une demande via le formulaire de contact ci-dessus en
+            indiquant comme objet <strong>« Suppression de compte »</strong>, ou
+            écrivez directement à{" "}
+            <a
+              href="mailto:kanakomomohamed05@gmail.com?subject=Suppression%20de%20compte%20Luxe%20Beaute%20Kanakomo"
+              className="text-amber-400 hover:underline"
+            >
+              kanakomomohamed05@gmail.com
+            </a>{" "}
+            depuis l&apos;adresse email de votre compte.
+          </li>
+          <li>
+            Votre demande est vérifiée et traitée sous{" "}
+            <strong>7 jours ouvrés maximum</strong>.
+          </li>
+        </ol>
+        <p className="mt-4 text-xs leading-relaxed text-zinc-400">
+          <strong>Données supprimées définitivement :</strong> profil client
+          (nom, email, téléphone, adresse), identifiants de connexion, liste de
+          favoris, messages de chat et abonnements aux notifications push.{" "}
+          <strong>Données conservées :</strong> les factures et justificatifs de
+          commandes payées peuvent être conservés jusqu&apos;à 5 ans uniquement
+          pour respecter les obligations légales et comptables.
+        </p>
+      </section>
     </div>
   );
 }
