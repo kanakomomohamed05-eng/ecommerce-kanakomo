@@ -33,6 +33,7 @@ const NAV_LINKS = [
   { href: "/products?category=parfums-brumes", label: "Parfums" },
   { href: "/products?category=divers-bien-etre", label: "Divers" },
   { href: "/guides", label: "Guides" },
+  { href: "/publicite", label: "Publicité" },
 ];
 
 export function Navbar({ userEmail, isAdmin }: NavbarProps) {

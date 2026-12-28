@@ -147,6 +147,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/publicite" className="font-medium text-amber-400 hover:text-amber-300">
+                  Publicité Officielle &amp; Démo Vidéo (20 morceaux)
+                </Link>
+              </li>
+              <li>
                 <Link href="/contact" className="hover:text-white">
                   Contacter Mohamed Kanakomo
                 </Link>

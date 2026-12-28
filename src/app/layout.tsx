@@ -8,6 +8,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { PromoTopBar } from "@/components/ads/PromoTopBar";
+import { GlobalLuxuryAdShowcase } from "@/components/ads/GlobalLuxuryAdShowcase";
 import { FloatingWhatsAppButton } from "@/components/chat/FloatingWhatsAppButton";
 import { PushNotificationPrompt } from "@/components/notifications/PushNotificationPrompt";
 import { InstallAppBanner } from "@/components/pwa/InstallAppBanner";
@@ -182,6 +183,7 @@ export default async function RootLayout({
               <Navbar userEmail={user?.email ?? null} isAdmin={isAdmin} />
               <CartDrawer />
               <main className="flex-1">{children}</main>
+              <GlobalLuxuryAdShowcase />
               <InstallAppBanner />
               <PushNotificationPrompt />
               <FloatingWhatsAppButton />
